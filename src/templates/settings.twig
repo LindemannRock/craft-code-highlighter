@@ -10,7 +10,6 @@
 {% if settings is defined and settings.hasErrors() %}
     {{ include('lindemannrock-base/_partials/error-summary', {
         errors: settings.getErrors(),
-        translationCategory: 'code-highlighter',
         linkMode: 'field-id',
     }) }}
 {% endif %}
