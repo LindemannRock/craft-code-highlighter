@@ -76,9 +76,6 @@ return [
     'Field default language (always included)' => 'フィールドのデフォルト言語（常に含まれます）',
     '(field default)' => '（フィールドのデフォルト）',
 
-    // Base partials (error-summary)
-    'Found {count, number} {count, plural, =1{error} other{errors}}' => '{count, number} 件の{count, plural, =1{エラー} other{エラー}}が見つかりました',
-
     // Config overrides
     'This is being overridden by the <code>defaultTheme</code> setting in <code>config/code-highlighter.php</code>.' => '<code>config/code-highlighter.php</code> の <code>defaultTheme</code> 設定によって上書きされています。',
     'This is being overridden by the <code>defaultLanguage</code> setting in <code>config/code-highlighter.php</code>.' => '<code>config/code-highlighter.php</code> の <code>defaultLanguage</code> 設定によって上書きされています。',

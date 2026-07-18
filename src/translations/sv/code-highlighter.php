@@ -76,9 +76,6 @@ return [
     'Field default language (always included)' => 'Fältets standardspråk (alltid inkluderat)',
     '(field default)' => '(fältstandard)',
 
-    // Base partials (error-summary)
-    'Found {count, number} {count, plural, =1{error} other{errors}}' => '{count, number} {count, plural, =1{fel} other{fel}} hittades',
-
     // Config overrides
     'This is being overridden by the <code>defaultTheme</code> setting in <code>config/code-highlighter.php</code>.' => 'Detta åsidosätts av inställningen <code>defaultTheme</code> i <code>config/code-highlighter.php</code>.',
     'This is being overridden by the <code>defaultLanguage</code> setting in <code>config/code-highlighter.php</code>.' => 'Detta åsidosätts av inställningen <code>defaultLanguage</code> i <code>config/code-highlighter.php</code>.',

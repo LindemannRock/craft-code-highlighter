@@ -76,9 +76,6 @@ return [
     'Field default language (always included)' => 'Feltets standardsprog (altid inkluderet)',
     '(field default)' => '(feltstandard)',
 
-    // Base partials (error-summary)
-    'Found {count, number} {count, plural, =1{error} other{errors}}' => '{count, number} {count, plural, =1{fejl} other{fejl}} fundet',
-
     // Config overrides
     'This is being overridden by the <code>defaultTheme</code> setting in <code>config/code-highlighter.php</code>.' => 'Dette tilsidesættes af indstillingen <code>defaultTheme</code> i <code>config/code-highlighter.php</code>.',
     'This is being overridden by the <code>defaultLanguage</code> setting in <code>config/code-highlighter.php</code>.' => 'Dette tilsidesættes af indstillingen <code>defaultLanguage</code> i <code>config/code-highlighter.php</code>.',

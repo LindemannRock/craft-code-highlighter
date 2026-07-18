@@ -76,9 +76,6 @@ return [
     'Field default language (always included)' => 'Idioma predeterminado del campo (siempre incluido)',
     '(field default)' => '(predeterminado del campo)',
 
-    // Base partials (error-summary)
-    'Found {count, number} {count, plural, =1{error} other{errors}}' => '{count, number} {count, plural, =1{error encontrado} other{errores encontrados}}',
-
     // Config overrides
     'This is being overridden by the <code>defaultTheme</code> setting in <code>config/code-highlighter.php</code>.' => 'Esto está siendo anulado por el ajuste <code>defaultTheme</code> en <code>config/code-highlighter.php</code>.',
     'This is being overridden by the <code>defaultLanguage</code> setting in <code>config/code-highlighter.php</code>.' => 'Esto está siendo anulado por el ajuste <code>defaultLanguage</code> en <code>config/code-highlighter.php</code>.',

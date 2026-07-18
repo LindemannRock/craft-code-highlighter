@@ -76,9 +76,6 @@ return [
     'Field default language (always included)' => 'Standaardtaal van het veld (altijd inbegrepen)',
     '(field default)' => '(veldstandaard)',
 
-    // Base partials (error-summary)
-    'Found {count, number} {count, plural, =1{error} other{errors}}' => '{count, number} {count, plural, =1{fout} other{fouten}} gevonden',
-
     // Config overrides
     'This is being overridden by the <code>defaultTheme</code> setting in <code>config/code-highlighter.php</code>.' => 'Dit wordt overschreven door de instelling <code>defaultTheme</code> in <code>config/code-highlighter.php</code>.',
     'This is being overridden by the <code>defaultLanguage</code> setting in <code>config/code-highlighter.php</code>.' => 'Dit wordt overschreven door de instelling <code>defaultLanguage</code> in <code>config/code-highlighter.php</code>.',

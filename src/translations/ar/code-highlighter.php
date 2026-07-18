@@ -76,9 +76,6 @@ return [
     'Field default language (always included)' => 'اللغة الافتراضية للحقل (مدرجة دائماً)',
     '(field default)' => '(افتراضي الحقل)',
 
-    // Base partials (error-summary)
-    'Found {count, number} {count, plural, =1{error} other{errors}}' => 'تم العثور على {count, number} {count, plural, =1{خطأ} other{أخطاء}}',
-
     // Config overrides
     'This is being overridden by the <code>defaultTheme</code> setting in <code>config/code-highlighter.php</code>.' => 'يتم تجاوز هذا الإعداد بواسطة إعداد <code>defaultTheme</code> في <code>config/code-highlighter.php</code>.',
     'This is being overridden by the <code>defaultLanguage</code> setting in <code>config/code-highlighter.php</code>.' => 'يتم تجاوز هذا الإعداد بواسطة إعداد <code>defaultLanguage</code> في <code>config/code-highlighter.php</code>.',

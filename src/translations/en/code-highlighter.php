@@ -76,9 +76,6 @@ return [
     'Field default language (always included)' => 'Field default language (always included)',
     '(field default)' => '(field default)',
 
-    // Base partials (error-summary)
-    'Found {count, number} {count, plural, =1{error} other{errors}}' => 'Found {count, number} {count, plural, =1{error} other{errors}}',
-
     // Config overrides
     'This is being overridden by the <code>defaultTheme</code> setting in <code>config/code-highlighter.php</code>.' => 'This is being overridden by the <code>defaultTheme</code> setting in <code>config/code-highlighter.php</code>.',
     'This is being overridden by the <code>defaultLanguage</code> setting in <code>config/code-highlighter.php</code>.' => 'This is being overridden by the <code>defaultLanguage</code> setting in <code>config/code-highlighter.php</code>.',
