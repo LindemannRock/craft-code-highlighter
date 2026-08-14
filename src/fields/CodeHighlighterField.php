@@ -12,10 +12,12 @@ use Craft;
 use craft\base\ElementInterface;
 use craft\base\Field;
 use craft\helpers\Html;
+use craft\helpers\Json;
 use lindemannrock\codehighlighter\CodeHighlighter;
 use lindemannrock\codehighlighter\models\CodeValue;
 use lindemannrock\codehighlighter\web\assets\field\FieldAsset;
 use lindemannrock\codehighlighter\web\assets\field\LanguageAsset;
+use lindemannrock\codehighlighter\web\assets\prism\PrismAsset;
 use yii\db\Schema;
 
 /**
@@ -319,10 +321,23 @@ class CodeHighlighterField extends Field
 
         // Register Prism core assets for CP
         $view = Craft::$app->getView();
-        $view->registerAssetBundle(FieldAsset::class);
+        /** @var FieldAsset $fieldBundle */
+        $fieldBundle = $view->registerAssetBundle(FieldAsset::class);
+        /** @var PrismAsset $prismBundle */
+        $prismBundle = $view->registerAssetBundle(PrismAsset::class);
+
+        // Keep the configured theme after the field CSS while deriving its URL
+        // from the registered, alias-backed Prism bundle.
+        $theme = CodeHighlighter::$plugin->getSettings()->defaultTheme;
+        $coreThemes = ['default', 'dark', 'funky', 'okaidia', 'twilight', 'coy', 'solarizedlight', 'tomorrow'];
+        $themeExtension = in_array($theme, $coreThemes, true) ? '.min.css' : '.css';
+        $themeUrl = $prismBundle->baseUrl . "/css/themes/prism-{$theme}{$themeExtension}";
+        if (!in_array($themeUrl, $fieldBundle->css, true)) {
+            $fieldBundle->css[] = $themeUrl;
+        }
 
         // Register language asset bundle
-        $assetManager = Craft::$app->getAssetManager();
+        /** @var LanguageAsset $languageBundle */
         $languageBundle = $view->registerAssetBundle(LanguageAsset::class);
 
         // Load Prism component for the active language (+ dependencies)
@@ -340,9 +355,17 @@ class CodeHighlighterField extends Field
             }
         }
 
-        // Initialize and publish the language bundle
-        $languageBundle->init();
-        $languageBundle->publish($assetManager);
+        $availableLanguages = $this->getAvailableLanguagesForField();
+        $languageDependencies = [];
+        foreach (array_keys($availableLanguages) as $language) {
+            $languageDependencies[$language] = CodeHighlighter::$plugin->prism->getLanguageDependencies($language);
+        }
+
+        $initialLanguages = array_values(array_unique(array_merge(
+            LanguageAsset::BASE_LANGUAGES,
+            $dependencies,
+            [$activeLanguage],
+        )));
 
         $id = Html::id($this->handle);
         $namespacedId = $view->namespaceInputId($id);
@@ -354,6 +377,10 @@ class CodeHighlighterField extends Field
             'value' => $value,
             'field' => $this,
             'activeLanguage' => $activeLanguage,
+            'availableLanguages' => $availableLanguages,
+            'languageDependenciesJson' => Json::htmlEncode($languageDependencies),
+            'initialLanguagesJson' => Json::htmlEncode($initialLanguages),
+            'prismBaseUrlJson' => Json::htmlEncode((string) $prismBundle->baseUrl),
         ]);
     }
 

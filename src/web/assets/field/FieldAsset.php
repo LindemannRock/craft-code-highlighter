@@ -9,10 +9,8 @@
 
 namespace lindemannrock\codehighlighter\web\assets\field;
 
-use Craft;
 use craft\web\AssetBundle;
 use craft\web\assets\cp\CpAsset;
-use lindemannrock\codehighlighter\CodeHighlighter;
 use lindemannrock\codehighlighter\web\assets\prism\PrismAsset;
 
 /**
@@ -28,7 +26,7 @@ class FieldAsset extends AssetBundle
 {
     public function init(): void
     {
-        $this->sourcePath = __DIR__;
+        $this->sourcePath = '@lindemannrock/codehighlighter/web/assets/field';
 
         $this->depends = [
             CpAsset::class,
@@ -51,23 +49,5 @@ class FieldAsset extends AssetBundle
         ];
 
         parent::init();
-    }
-
-    /**
-     * @inheritdoc
-     */
-    public function registerAssetFiles($view): void
-    {
-        parent::registerAssetFiles($view);
-
-        // Register theme CSS from the shared PrismAsset bundle
-        $prismBundle = Craft::$app->getView()->getAssetManager()->getBundle(PrismAsset::class);
-        $theme = CodeHighlighter::$plugin->getSettings()->defaultTheme;
-
-        // Determine theme file extension (core themes use .min.css, extended use .css)
-        $coreThemes = ['default', 'dark', 'funky', 'okaidia', 'twilight', 'coy', 'solarizedlight', 'tomorrow'];
-        $themeExtension = in_array($theme, $coreThemes) ? '.min.css' : '.css';
-
-        $view->registerCssFile($prismBundle->baseUrl . "/css/themes/prism-{$theme}{$themeExtension}");
     }
 }

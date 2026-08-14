@@ -9,9 +9,7 @@
 
 namespace lindemannrock\codehighlighter\web\assets\frontend;
 
-use Craft;
 use craft\web\AssetBundle;
-use lindemannrock\codehighlighter\CodeHighlighter;
 use lindemannrock\codehighlighter\web\assets\prism\PrismAsset;
 
 /**
@@ -27,59 +25,16 @@ class FrontendAsset extends AssetBundle
 {
     public function init(): void
     {
-        $this->sourcePath = __DIR__;
+        $this->sourcePath = '@lindemannrock/codehighlighter/web/assets/frontend';
 
         $this->depends = [
             PrismAsset::class,
         ];
 
-        $settings = CodeHighlighter::$plugin->getSettings();
-
         $this->css = [
             'dist/css/frontend.css',
         ];
 
-        // Add copy button if enabled (uses our accessible implementation)
-        if ($settings->enableCopyButton) {
-            $this->js = [
-                'dist/js/copy-button.js',
-            ];
-        }
-
         parent::init();
-    }
-
-    /**
-     * @inheritdoc
-     */
-    public function registerAssetFiles($view): void
-    {
-        $settings = CodeHighlighter::$plugin->getSettings();
-        $prismBundle = Craft::$app->getView()->getAssetManager()->getBundle(PrismAsset::class);
-
-        // Register Prism plugins BEFORE parent (which outputs copy-button.js).
-        // copy-button.js requires Prism.plugins.toolbar to exist at execution time.
-        // Using registerJsFile without 'depends' — PrismAsset bundle is already
-        // resolved as a dependency, so its baseUrl is available.
-
-        // Toolbar (required for copy button)
-        if ($settings->enableCopyButton) {
-            $view->registerCssFile($prismBundle->baseUrl . '/css/prism-toolbar.css');
-            $view->registerJsFile($prismBundle->baseUrl . '/js/prism-toolbar.min.js');
-        }
-
-        // Match Braces plugin
-        if ($settings->enableMatchBraces) {
-            $view->registerCssFile($prismBundle->baseUrl . '/css/prism-match-braces.min.css');
-            $view->registerJsFile($prismBundle->baseUrl . '/js/prism-match-braces.min.js');
-        }
-
-        // Inline Color plugin CSS (JS loaded after language bundles by AssetService)
-        if ($settings->enableInlineColor) {
-            $view->registerCssFile($prismBundle->baseUrl . '/css/prism-inline-color.min.css');
-        }
-
-        // Now output bundle files (frontend.css + copy-button.js)
-        parent::registerAssetFiles($view);
     }
 }

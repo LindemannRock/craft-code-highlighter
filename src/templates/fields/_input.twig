@@ -4,7 +4,6 @@
 {% set theme = settings.defaultTheme %}
 {% set tabWidth = field.tabWidth %}
 {% set fontSize = field.getEffectiveFontSize() %}
-{% set availableLanguages = field.getAvailableLanguagesForField() %}
 
 <div class="code-highlighter-field prism-{{ theme }}">
     {% if field.showLanguageDropdown and availableLanguages|length > 1 %}
@@ -40,9 +39,52 @@ initCodeHighlighterField(document.getElementById('{{ namespacedId }}-field'));
     var preEl = fieldEl.querySelector('pre');
 
     if (selector && codeEl) {
-        // Track loaded languages (base languages + field default)
-        var loadedLanguages = ['clike', 'markup', 'javascript', 'json', '{{ activeLanguage }}'];
-        var assetBaseUrl = '{{ view.assetManager.getPublishedUrl('@lindemannrock/codehighlighter/web/assets/prism', true) }}';
+        var languageDependencies = {{ languageDependenciesJson|raw }};
+        var initialLanguages = {{ initialLanguagesJson|raw }};
+        var assetBaseUrl = {{ prismBaseUrlJson|raw }};
+        var loader = window.codeHighlighterPrismLoader = window.codeHighlighterPrismLoader || {
+            loaded: {},
+            loading: {}
+        };
+
+        initialLanguages.forEach(function(language) {
+            loader.loaded[language] = true;
+        });
+
+        function loadLanguage(language) {
+            if (loader.loaded[language]) {
+                return Promise.resolve();
+            }
+
+            if (loader.loading[language]) {
+                return loader.loading[language];
+            }
+
+            loader.loading[language] = new Promise(function(resolve, reject) {
+                var script = document.createElement('script');
+                script.src = assetBaseUrl + '/js/components/prism-' + language + '.min.js';
+                script.onload = function() {
+                    loader.loaded[language] = true;
+                    delete loader.loading[language];
+                    resolve();
+                };
+                script.onerror = function() {
+                    delete loader.loading[language];
+                    reject(new Error('Unable to load Prism language: ' + language));
+                };
+                document.head.appendChild(script);
+            });
+
+            return loader.loading[language];
+        }
+
+        function loadLanguages(languages) {
+            return languages.reduce(function(promise, language) {
+                return promise.then(function() {
+                    return loadLanguage(language);
+                });
+            }, Promise.resolve());
+        }
 
         selector.addEventListener('change', function() {
             var newLang = this.value;
@@ -67,18 +109,8 @@ initCodeHighlighterField(document.getElementById('{{ namespacedId }}-field'));
                 }
             }
 
-            // Check if language component is loaded
-            if (loadedLanguages.indexOf(newLang) === -1) {
-                var script = document.createElement('script');
-                script.src = assetBaseUrl + '/js/components/prism-' + newLang + '.min.js';
-                script.onload = function() {
-                    loadedLanguages.push(newLang);
-                    applyLanguageChange();
-                };
-                document.head.appendChild(script);
-            } else {
-                applyLanguageChange();
-            }
+            var languagesToLoad = (languageDependencies[newLang] || []).concat([newLang]);
+            loadLanguages(languagesToLoad).then(applyLanguageChange);
         });
     }
 })();

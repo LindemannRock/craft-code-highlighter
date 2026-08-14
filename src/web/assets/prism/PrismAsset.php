@@ -25,7 +25,7 @@ class PrismAsset extends AssetBundle
 {
     public function init(): void
     {
-        $this->sourcePath = __DIR__;
+        $this->sourcePath = '@lindemannrock/codehighlighter/web/assets/prism';
 
         $this->css = [
             'css/prism-line-numbers.css',

@@ -85,7 +85,7 @@ class AssetService extends Component
         $view = Craft::$app->getView();
         $settings = CodeHighlighter::$plugin->getSettings();
 
-        // Register core asset bundle once (JS only)
+        // Register the static bundle inventory before adding request-specific files.
         $view->registerAssetBundle(FrontendAsset::class);
 
         // Inject CSS variables if copy button is enabled AND custom styles configured
@@ -108,38 +108,48 @@ class AssetService extends Component
     {
         $view = Craft::$app->getView();
         $settings = CodeHighlighter::$plugin->getSettings();
-        $prismBundle = Craft::$app->getView()->getAssetManager()->getBundle(PrismAsset::class);
+        /** @var FrontendAsset $frontendBundle */
+        $frontendBundle = $view->registerAssetBundle(FrontendAsset::class);
+        /** @var PrismAsset $prismBundle */
+        $prismBundle = $view->registerAssetBundle(PrismAsset::class);
+
+        $copyEnabled = $settings->enableCopyButton || !empty($options['showCopy']);
+        $matchBracesEnabled = $settings->enableMatchBraces || !empty($options['matchBraces']);
+        $inlineColorEnabled = $settings->enableInlineColor || !empty($options['inlineColor']);
 
         // Copy button: needs toolbar plugin + copy-button.js
-        if (!empty($options['showCopy']) && !$settings->enableCopyButton && !in_array('toolbar', $this->loadedPlugins)) {
-            $min = Craft::$app->config->general->devMode ? '' : '.min';
-
-            $view->registerCssFile($prismBundle->baseUrl . '/css/prism-toolbar.css');
-            $view->registerJsFile($prismBundle->baseUrl . '/js/prism-toolbar.min.js');
-
-            // Register copy-button.js from FrontendAsset bundle
-            $frontendBundle = Craft::$app->getView()->getAssetManager()->getBundle(FrontendAsset::class);
-            $view->registerJsFile($frontendBundle->baseUrl . "/js/copy-button{$min}.js");
+        if ($copyEnabled) {
+            $this->appendUnique($frontendBundle->css, $prismBundle->baseUrl . '/css/prism-toolbar.css');
+            $this->appendUnique($frontendBundle->js, $prismBundle->baseUrl . '/js/prism-toolbar.min.js');
 
             // Inject CSS variables if custom styles configured
             if (!empty($settings->copyButtonStyles)) {
                 $this->registerCopyButtonCssVars($settings->copyButtonStyles);
             }
 
-            $this->loadedPlugins[] = 'toolbar';
+            $this->appendLoadedPlugin('toolbar');
         }
 
         // Match braces
-        if (!empty($options['matchBraces']) && !$settings->enableMatchBraces && !in_array('match-braces', $this->loadedPlugins)) {
-            $view->registerCssFile($prismBundle->baseUrl . '/css/prism-match-braces.min.css');
-            $view->registerJsFile($prismBundle->baseUrl . '/js/prism-match-braces.min.js');
-            $this->loadedPlugins[] = 'match-braces';
+        if ($matchBracesEnabled) {
+            $this->appendUnique($frontendBundle->css, $prismBundle->baseUrl . '/css/prism-match-braces.min.css');
+            $this->appendUnique($frontendBundle->js, $prismBundle->baseUrl . '/js/prism-match-braces.min.js');
+            $this->appendLoadedPlugin('match-braces');
         }
 
         // Inline color CSS (JS loaded after language bundles by registerInlineColorJs)
-        if (!empty($options['inlineColor']) && !$settings->enableInlineColor && !in_array('inline-color', $this->loadedPlugins)) {
-            $view->registerCssFile($prismBundle->baseUrl . '/css/prism-inline-color.min.css');
-            $this->loadedPlugins[] = 'inline-color';
+        if ($inlineColorEnabled) {
+            $this->appendUnique($frontendBundle->css, $prismBundle->baseUrl . '/css/prism-inline-color.min.css');
+            $this->appendLoadedPlugin('inline-color');
+        }
+
+        // Keep the implementation after toolbar and any other configured plugins.
+        if ($copyEnabled) {
+            $frontendBundle->js = array_values(array_filter(
+                $frontendBundle->js,
+                static fn(string $file): bool => $file !== 'dist/js/copy-button.js',
+            ));
+            $frontendBundle->js[] = 'dist/js/copy-button.js';
         }
     }
 
@@ -149,7 +159,10 @@ class AssetService extends Component
     protected function registerTheme(array $options): void
     {
         $view = Craft::$app->getView();
-        $prismBundle = Craft::$app->getView()->getAssetManager()->getBundle(PrismAsset::class);
+        /** @var FrontendAsset $frontendBundle */
+        $frontendBundle = $view->registerAssetBundle(FrontendAsset::class);
+        /** @var PrismAsset $prismBundle */
+        $prismBundle = $view->registerAssetBundle(PrismAsset::class);
 
         // Get page theme from Variable (set via craft.codeHighlighter.setTheme())
         $variable = new CodeHighlighterVariable();
@@ -161,10 +174,11 @@ class AssetService extends Component
             $coreThemes = ['default', 'dark', 'funky', 'okaidia', 'twilight', 'coy', 'solarizedlight', 'tomorrow'];
             $themeExtension = in_array($theme, $coreThemes) ? '.min.css' : '.css';
 
-            // Register theme CSS from PrismAsset (themes live in the shared prism bundle)
-            // Note: No 'depends' option — it silently fails on frontend views
-            $view->registerCssFile(
-                $prismBundle->baseUrl . "/css/themes/prism-{$theme}{$themeExtension}"
+            // Append the theme URL to the registered frontend bundle so its
+            // ordering and CDN-aware base URL remain part of bundle rendering.
+            $this->appendUnique(
+                $frontendBundle->css,
+                $prismBundle->baseUrl . "/css/themes/prism-{$theme}{$themeExtension}",
             );
 
             $this->loadedThemes[] = $theme;
@@ -177,7 +191,6 @@ class AssetService extends Component
     protected function registerLanguage(string $language): void
     {
         $view = Craft::$app->getView();
-        $assetManager = Craft::$app->getAssetManager();
 
         // Register language bundle
         /** @var FrontendLanguageAsset $languageBundle */
@@ -205,10 +218,6 @@ class AssetService extends Component
         // language component. Adding to the bundle (not registerJsFile) ensures
         // correct ordering since bundle files render together in array order.
         $this->appendInlineColorToBundle($languageBundle);
-
-        // Initialize and publish
-        $languageBundle->init();
-        $languageBundle->publish($assetManager);
     }
 
     /**
@@ -247,6 +256,28 @@ class AssetService extends Component
         // Append at end — always after all language files
         $bundle->js[] = 'prism-css-extras.min.js';
         $bundle->js[] = 'prism-inline-color.min.js';
+    }
+
+    /**
+     * Append a bundle file once while preserving first-registration order.
+     *
+     * @param string[] $files
+     */
+    private function appendUnique(array &$files, string $file): void
+    {
+        if (!in_array($file, $files, true)) {
+            $files[] = $file;
+        }
+    }
+
+    /**
+     * Record an optional plugin once for later language-bundle decisions.
+     */
+    private function appendLoadedPlugin(string $plugin): void
+    {
+        if (!in_array($plugin, $this->loadedPlugins, true)) {
+            $this->loadedPlugins[] = $plugin;
+        }
     }
 
     /**
