@@ -56,7 +56,20 @@
 		"install-hooks": "git config core.hooksPath .githooks 2>/dev/null || true",
 		"post-install-cmd": "@install-hooks",
 		"post-update-cmd": "@install-hooks",
-		"test": "bash scripts/test-field-value"
+		"platform-check": "bash scripts/check-platform-requirements",
+		"composer-audit": "bash scripts/composer-audit",
+		"test": "bash scripts/test-field-value",
+		"quality-gate": [
+			"Composer\\Config::disableProcessTimeout",
+			"@platform-check",
+			"@composer-audit",
+			"@ci",
+			"@test",
+			"bash scripts/check-asset-build",
+			"@check-quality-platform",
+			"node --test scripts/test-pre-commit.mjs"
+		],
+		"check-quality-platform": "phpstan analyse --no-progress --level=5 .githooks/quality-platform.php"
 	},
 	"config": {
 		"allow-plugins": {

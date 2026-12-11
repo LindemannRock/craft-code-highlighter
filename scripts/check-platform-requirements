@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PACKAGE_ROOT="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+WORKSPACE_ROOT="$(CDPATH= cd -- "$PACKAGE_ROOT/../.." 2>/dev/null && pwd -P)"
+
+if [ "$(dirname -- "$PACKAGE_ROOT")" = "$WORKSPACE_ROOT/plugins" ] \
+    && [ -f "$WORKSPACE_ROOT/.ddev/config.yaml" ] \
+    && [ -f "$WORKSPACE_ROOT/composer.json" ]; then
+    cd "$WORKSPACE_ROOT"
+else
+    cd "$PACKAGE_ROOT"
+fi
+
+exec composer check-platform-reqs --no-interaction

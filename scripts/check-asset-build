@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/../src/web/assets"
+assets="$(pwd -P)"
+build="$(mktemp -d "${TMPDIR:-/tmp}/code-highlighter-build.XXXXXX")"
+trap 'rm -rf -- "$build"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+cp package.json "$build/"
+ln -s "$assets/node_modules" "$build/node_modules"
+mkdir -p "$build/frontend"
+cp -R frontend/src "$build/frontend/src"
+mkdir -p "$build/field"
+cp -R field/src "$build/field/src"
+npm --prefix "$build" run build
+cmp "$build/frontend/dist/css/frontend.css" "frontend/dist/css/frontend.css"
+cmp "$build/field/dist/css/field.css" "field/dist/css/field.css"
+cmp "$build/field/dist/js/field.js" "field/dist/js/field.js"
+cmp "$build/frontend/dist/js/copy-button.js" "frontend/dist/js/copy-button.js"
