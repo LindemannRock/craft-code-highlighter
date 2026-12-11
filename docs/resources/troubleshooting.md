@@ -12,6 +12,10 @@ Common issues and how to resolve them. If something here doesn't cover your case
 
 **Fix:** Print the field value (or use `|highlight('lang')`) so the plugin renders highlighted HTML and loads the theme. `.getRaw()` and `.code` return plain, un-highlighted text by design.
 
+## PHPStan reports that CodeValue extends a final Twig class
+
+Update Code Highlighter to a version that registers its field value with Twig’s HTML escaper. Existing templates can keep printing `{{ entry.myCodeField }}` directly.
+
 ## A language isn't in the field's dropdown
 
 **Quick checks:**

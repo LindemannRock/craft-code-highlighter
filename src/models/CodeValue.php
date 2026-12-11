@@ -3,7 +3,7 @@
  * Code Highlighter plugin for Craft CMS 5.x
  *
  * @link      https://lindemannrock.com
- * @copyright Copyright (c) 2025 LindemannRock
+ * @copyright Copyright (c) 2025-2026 LindemannRock
  */
 
 namespace lindemannrock\codehighlighter\models;
@@ -16,12 +16,13 @@ use Twig\Markup;
  * Code Value
  *
  * Stores code and language, auto-highlights when output
- * Extends Twig Markup to prevent HTML escaping
  *
  * @since 5.0.0
  */
-class CodeValue extends Markup
+class CodeValue implements \Countable, \JsonSerializable, \Stringable
 {
+    // Count and JSON serialization historically use the source supplied at construction.
+    private readonly string $originalCode;
     public string $code;
     public string $language;
     public ?bool $lineNumbers;
@@ -37,16 +38,23 @@ class CodeValue extends Markup
         ?bool $showCopy = null,
         ?bool $matchBraces = null,
     ) {
+        $this->originalCode = $code;
         $this->code = $code;
         $this->language = $language;
         $this->lineNumbers = $lineNumbers;
         $this->wordWrap = $wordWrap;
         $this->showCopy = $showCopy;
         $this->matchBraces = $matchBraces;
+    }
 
-        // Pass raw code to parent so count()/jsonSerialize() return correct values.
-        // __toString() is overridden to return highlighted HTML instead.
-        parent::__construct($code, 'UTF-8');
+    public function count(): int
+    {
+        return mb_strlen($this->originalCode, 'UTF-8');
+    }
+
+    public function jsonSerialize(): string
+    {
+        return $this->originalCode;
     }
 
     /**
@@ -73,10 +81,7 @@ class CodeValue extends Markup
             $options['matchBraces'] = $this->matchBraces;
         }
 
-        $html = CodeHighlighter::$plugin->prism->highlight($this->code, $this->language, $options);
-
-        // Return raw HTML (won't be escaped because we extend Markup)
-        return $html;
+        return CodeHighlighter::$plugin->prism->highlight($this->code, $this->language, $options);
     }
 
     /**

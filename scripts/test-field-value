@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# @copyright Copyright (c) 2026 LindemannRock
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+vendor="$PWD/vendor"
+if [[ ! -f "$vendor/autoload.php" ]]; then
+    vendor="$(cd ../.. && pwd)/vendor"
+fi
+
+project="$(mktemp -d "${TMPDIR:-/tmp}/code-highlighter-test.XXXXXXXX")"
+cleanup() {
+    rm -rf -- "$project"
+    test ! -e "$project" || exit 1
+    echo "Removed test project $project"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+mkdir -p "$project"/{config,templates,storage,web/cpresources}
+# Keep the test app, compiled Twig, published assets and logs in this project.
+# The nonexistent, project-local DB socket prevents access to any installed site.
+env -i PATH="$PATH" HOME="$project" TMPDIR="$project" \
+    CRAFT_BASE_PATH="$project" CRAFT_VENDOR_PATH="$vendor" CRAFT_WEB_ROOT="$project/web" \
+    CRAFT_DB_DSN="mysql:unix_socket=$project/db.sock;dbname=fixture" \
+    CRAFT_BASE_URL="https://example.test" \
+    "$vendor/bin/phpunit" --no-configuration --do-not-cache-result --fail-on-risky --fail-on-warning \
+    --bootstrap tests/bootstrap.php tests/CodeFieldValueTest.php

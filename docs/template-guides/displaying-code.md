@@ -10,6 +10,8 @@ A Code field returns a value object. Just print it — it renders fully highligh
 {{ entry.myCodeField }}
 ```
 
+Twig renders the highlighted block directly under HTML autoescaping. Characters such as `<` and `&` in your code appear as typed.
+
 ### Value methods
 
 The value object also exposes:

@@ -5,7 +5,7 @@
  * Lightweight syntax highlighting using Prism.js
  *
  * @link      https://lindemannrock.com
- * @copyright Copyright (c) 2025 LindemannRock
+ * @copyright Copyright (c) 2025-2026 LindemannRock
  */
 
 namespace lindemannrock\codehighlighter;
@@ -13,16 +13,21 @@ namespace lindemannrock\codehighlighter;
 use Craft;
 use craft\base\Model;
 use craft\base\Plugin;
+use craft\events\CreateTwigEvent;
 use craft\events\RegisterComponentTypesEvent;
 use craft\services\Fields;
 use craft\web\twig\variables\CraftVariable;
+use craft\web\View;
 use lindemannrock\base\helpers\PluginHelper;
 use lindemannrock\codehighlighter\fields\CodeHighlighterField;
+use lindemannrock\codehighlighter\models\CodeValue;
 use lindemannrock\codehighlighter\models\Settings;
 use lindemannrock\codehighlighter\services\AssetService;
 use lindemannrock\codehighlighter\services\PrismService;
 use lindemannrock\codehighlighter\twigextensions\CodeHighlighterTwigExtension;
 use lindemannrock\codehighlighter\variables\CodeHighlighterVariable;
+use Twig\Extension\EscaperExtension;
+use Twig\Runtime\EscaperRuntime;
 use yii\base\Event;
 
 /**
@@ -88,6 +93,14 @@ class CodeHighlighter extends Plugin
 
         // Register Twig extension
         Craft::$app->view->registerTwigExtension(new CodeHighlighterTwigExtension());
+
+        Event::on(View::class, View::EVENT_AFTER_CREATE_TWIG, static function(CreateTwigEvent $event): void {
+            // Twig moved safe-class registration to the runtime in 3.10.
+            $escaper = class_exists(EscaperRuntime::class)
+                ? $event->twig->getRuntime(EscaperRuntime::class)
+                : $event->twig->getExtension(EscaperExtension::class);
+            $escaper->addSafeClass(CodeValue::class, ['html']);
+        });
 
         // Register Twig variable
         Event::on(
