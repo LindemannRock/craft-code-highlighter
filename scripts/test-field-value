@@ -25,4 +25,4 @@ env -i PATH="$PATH" HOME="$project" TMPDIR="$project" \
     CRAFT_DB_DSN="mysql:unix_socket=$project/db.sock;dbname=fixture" \
     CRAFT_BASE_URL="https://example.test" \
     "$vendor/bin/phpunit" --no-configuration --do-not-cache-result --fail-on-risky --fail-on-warning \
-    --bootstrap tests/bootstrap.php tests/CodeFieldValueTest.php
+    --bootstrap tests/bootstrap.php tests/CodeFieldValueTest.php tests/TranslationLocaleResolutionTest.php
