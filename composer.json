@@ -59,6 +59,7 @@
 		"platform-check": "bash scripts/check-platform-requirements",
 		"composer-audit": "bash scripts/composer-audit",
 		"test": "bash scripts/test-field-value",
+		"quality-gate:local": "@quality-gate",
 		"quality-gate": [
 			"Composer\\Config::disableProcessTimeout",
 			"@platform-check",

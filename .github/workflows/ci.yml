@@ -1,4 +1,4 @@
-name: CI
+name: Code Highlighter CI
 
 on:
   pull_request:
