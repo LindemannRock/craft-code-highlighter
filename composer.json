@@ -66,9 +66,9 @@
 			"@check-php-diagnostics",
 			"@platform-check",
 			"@composer-audit",
+			"bash scripts/check-asset-build",
 			"@ci",
 			"@test",
-			"bash scripts/check-asset-build",
 			"@check-quality-platform",
 			"node --test scripts/test-pre-commit.mjs"
 		],
