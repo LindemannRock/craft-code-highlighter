@@ -60,8 +60,10 @@
 		"composer-audit": "bash scripts/composer-audit",
 		"test": "bash scripts/test-field-value",
 		"quality-gate:local": "@quality-gate",
+		"check-php-diagnostics": "@php scripts/check-php-diagnostics.php",
 		"quality-gate": [
 			"Composer\\Config::disableProcessTimeout",
+			"@check-php-diagnostics",
 			"@platform-check",
 			"@composer-audit",
 			"@ci",
