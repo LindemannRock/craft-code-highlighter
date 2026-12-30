@@ -48,16 +48,74 @@ final class CodeFieldValueTest extends TestCase
             "$escaped|$escaped|html|html",
             $view->renderString('{{ entry.myCodeField.getRaw() }}|{{ entry.myCodeField.code }}|{{ entry.myCodeField.language }}|{{ entry.myCodeField.getLanguage() }}', $variables, $mode, escapeHtml: true)
         );
-        $classes = 'language-xml match-braces';
+        $classes = 'language-xml wrap-lines match-braces';
         $this->assertSame(
             "<div class=\"code-highlighter-wrapper\" ><pre class=\"$classes\"><code class=\"$classes\">$escaped</code></pre></div>",
             $view->renderString("{{ entry.myCodeField.render({language: 'xml', lineNumbers: false, matchBraces: true, showCopy: true}) }}", $variables, $mode, escapeHtml: true)
         );
     }
 
+    #[DataProvider('templateModes')]
+    public function testOnlyBlankSourceRendersWithoutMarkup(string $mode): void
+    {
+        $field = new CodeHighlighterField(['language' => 'json', 'defaultValue' => '42']);
+        $entry = new Entry();
+        $view = Craft::$app->getView();
+        foreach (['', " \t\n", '1', '0'] as $source) {
+            $submitted = $field->normalizeValueFromRequest(['code' => $source, 'language' => 'json'], $entry);
+            $stored = $field->serializeValueForDb($submitted, $entry);
+            $values = [$submitted, $field->normalizeValue($stored), $field->normalizeValue($source)];
+            foreach ($values as $value) {
+                $output = $view->renderString('{{ value }}|{{ value.render() }}|{{ value.getRaw() }}', ['value' => $value], $mode, escapeHtml: true);
+                if ($source === '') {
+                    $this->assertSame('||', $output);
+                    continue;
+                }
+                [$direct, $explicit, $raw] = explode('|', $output);
+                $this->assertSame($source, $raw);
+                $this->assertStringContainsString(">$source</code>", $direct);
+                $this->assertSame($direct, $explicit);
+            }
+        }
+    }
+
+    #[DataProvider('templateModes')]
+    public function testRenderInheritsWrapUnlessExplicitlyOverridden(string $mode): void
+    {
+        $view = Craft::$app->getView();
+        foreach ([false, true] as $wrap) {
+            $field = new CodeHighlighterField([
+                'language' => 'html',
+                'wordWrap' => $wrap,
+                'lineNumbers' => false,
+                'showCopyButton' => true,
+                'matchBraces' => true,
+            ]);
+            $variables = ['value' => $field->normalizeValue('<b>&</b>'), 'opposite' => !$wrap];
+            $direct = $view->renderString('{{ value }}', $variables, $mode, escapeHtml: true);
+            $this->assertSame($wrap, str_contains($direct, 'wrap-lines'));
+            $this->assertStringContainsString('language-html', $direct);
+            $this->assertStringContainsString('match-braces', $direct);
+            $this->assertStringNotContainsString('line-numbers', $direct);
+            $this->assertStringNotContainsString('no-copy', $direct);
+            $this->assertStringContainsString('&lt;b&gt;&amp;&lt;/b&gt;', $direct);
+            $this->assertSame($direct, $view->renderString('{{ value.render() }}', $variables, $mode, escapeHtml: true));
+            $this->assertSame(
+                str_replace('code-highlighter-wrapper', 'code-highlighter-wrapper no-copy', $direct),
+                $view->renderString('{{ value.render({showCopy: false}) }}', $variables, $mode, escapeHtml: true)
+            );
+            $override = $view->renderString('{{ value.render({wordWrap: opposite}) }}', $variables, $mode, escapeHtml: true);
+            $this->assertSame(!$wrap, str_contains($override, 'wrap-lines'));
+            $this->assertSame(str_replace(' wrap-lines', '', $direct), str_replace(' wrap-lines', '', $override));
+        }
+    }
+
     public static function fieldInputs(): array
     {
         return [
+            'legacy zero' => ['0', '0', 'php', 1],
+            'stored zero' => ['{"code":"0","language":"json"}', '0', 'json', 1],
+            'submitted zero' => [['code' => '0', 'language' => 'json'], '0', 'json', 1],
             'legacy string' => ['猫<&>', '猫<&>', 'php', 4],
             'JSON source without envelope' => ['{"x":1}', '{"x":1}', 'php', 7],
             'stored JSON' => ['{"code":"猫<&>","language":"twig"}', '猫<&>', 'twig', 4],

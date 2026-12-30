@@ -311,7 +311,7 @@ class CodeHighlighterField extends Field
         $value = (string) ($value ?? '');
 
         // Use default value if field is empty and default value is set
-        if (empty($value) && !empty($this->defaultValue)) {
+        if ($value === '' && $this->defaultValue !== '') {
             $value = $this->defaultValue;
         }
 

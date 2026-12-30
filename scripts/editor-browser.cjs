@@ -48,19 +48,26 @@ const read = () =>
             assert.deepEqual(row.slice(0, 2), [source, language]);
             assert.equal(await page.locator('.code-highlighter-field code').nth(index).textContent(), source);
         };
-        const saved = async (source, language, other = second, otherLang = 'javascript') => {
+        const saved = async (source, language, other = second, otherLang = 'javascript', seed = '0') => {
             const [fields, db] = read();
             for (const [h, expected, lang] of [
                 ['snippet', source, language],
                 ['extra', other, otherLang],
+                ['seeded', '0', 'json'],
+                ['zeroSeed', seed, 'javascript'],
             ]) {
                 const [raw, l, search, direct, explicit] = fields[h];
+                // An untouched default can be displayed without a stored value.
+                if (h === 'zeroSeed' && expected === null) {
+                    assert.deepEqual(fields[h], [null, null, '', '', '']);
+                    continue;
+                }
                 // Craft omits empty values on new site records, including drafts.
                 if (raw === null) {
                     assert.equal(h, 'extra');
                     assert.equal(expected, '');
                     assert.deepEqual(fields[h], [null, null, '', '', '']);
-                    assert.equal(Object.keys(db).length, 1);
+                    assert.equal(Object.keys(db).length, 3);
                     otherLang = 'javascript';
                     continue;
                 }
@@ -74,11 +81,10 @@ const read = () =>
                     }),
                 );
                 for (const html of [direct, explicit]) {
-                    // Zero is checked for storage, search and CP redisplay here.
-                    if (expected === '0') continue;
                     if (!expected) assert.equal(html, '');
                     else {
                         assert.ok(html.includes('language-' + lang));
+                        assert.equal(html.includes('wrap-lines'), h === 'seeded');
                         assert.ok(
                             html.includes(
                                 '>' +
@@ -91,7 +97,9 @@ const read = () =>
             }
             await verify(source, language);
             await verify(other, otherLang, 1);
-            console.log('reopened', JSON.stringify(source), language, otherLang);
+            await verify('0', 'json', 2);
+            await verify(seed ?? '0', 'javascript', 3);
+            console.log('zero default field stored', seed, 'reopened', JSON.stringify(source), language, otherLang);
         };
         const save = async () => {
             const navigated = page.waitForEvent('framenavigated', frame => frame === page.mainFrame());
@@ -112,6 +120,14 @@ const read = () =>
         };
         await verify(first);
         await verify(second, 'javascript', 1);
+        const editors = page.locator('.code-highlighter-field code');
+        const defaults = (await state()).slice(2).map(([source]) => source);
+        const [initial] = read();
+        assert.equal(initial.seeded[0], '0');
+        assert.equal(initial.zeroSeed[0], null);
+        assert.deepEqual(defaults, ['0', '0']);
+        await verify('0', 'json', 2);
+        await verify('0', 'javascript', 3);
         assert.ok(await code.locator('.token').count());
         await code.focus();
         await press('Control+Home');
@@ -119,7 +135,17 @@ const read = () =>
         assert.equal(await page.evaluate(() => getSelection().toString()), first);
         await verify(first);
         await save();
-        await saved(first, 'javascript');
+        await saved(first, 'javascript', second, 'javascript', null);
+
+        // Submit actual changes so Craft includes the field in the save.
+        for (const source of ['7', '0']) {
+            await editors.nth(3).focus();
+            await press('Control+a');
+            await page.keyboard.type(source);
+            await verify(source, 'javascript', 3);
+            await save();
+            await saved(first, 'javascript', second, 'javascript', source);
+        }
         let release;
         const held = new Promise((r) => (release = r));
         let requests = [];
@@ -149,7 +175,7 @@ const read = () =>
         assert.ok((await code.getAttribute('class')).includes('language-json'));
         await save();
         await saved(first, 'json', second, 'scss');
-        const extra = page.locator('.code-highlighter-field code').last();
+        const extra = editors.nth(1);
         await extra.focus();
         await press('Control+a');
         await press('Backspace');

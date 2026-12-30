@@ -62,7 +62,7 @@ class CodeValue implements \Countable, \JsonSerializable, \Stringable
      */
     public function __toString(): string
     {
-        if (empty($this->code)) {
+        if ($this->code === '') {
             return '';
         }
 
@@ -108,12 +108,14 @@ class CodeValue implements \Countable, \JsonSerializable, \Stringable
      */
     public function render(array $options = []): Markup
     {
-        if (empty($this->code)) {
+        if ($this->code === '') {
             return Template::raw('');
         }
 
         // Build base options from field settings (null = use plugin default)
-        $baseOptions = [];
+        $baseOptions = [
+            'wordWrap' => $this->wordWrap,
+        ];
 
         if ($this->lineNumbers !== null) {
             $baseOptions['lineNumbers'] = $this->lineNumbers;

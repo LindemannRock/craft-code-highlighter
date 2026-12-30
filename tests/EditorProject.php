@@ -25,7 +25,7 @@ if (isset($argv[1])) {
     $entry = Entry::find()->section('samples')->one();
     $row = (new craft\db\Query())->select('content')->from('{{%elements_sites}}')->where(['elementId' => $entry->id])->scalar();
     $result = [];
-    foreach (['snippet', 'extra'] as $handle) {
+    foreach (['snippet', 'extra', 'seeded', 'zeroSeed'] as $handle) {
         $value = $entry->getFieldValue($handle);
         $result[$handle] = [
             $value?->getRaw(),
@@ -52,14 +52,16 @@ $layout = new FieldLayout(['type' => Entry::class]);
 $tab = new FieldLayoutTab(['name' => 'Content']);
 $tab->setLayout($layout);
 $elements = [new EntryTitleField(['required' => true])];
-foreach (['snippet', 'extra'] as $handle) {
+foreach (['snippet' => '', 'extra' => '', 'seeded' => '42', 'zeroSeed' => '0'] as $handle => $default) {
     $field = new CodeHighlighterField([
         'name' => ucfirst($handle),
         'handle' => $handle,
-        'language' => 'javascript',
+        'language' => $handle === 'seeded' ? 'json' : 'javascript',
         'availableLanguages' => ['javascript', 'json', 'css', 'scss', 'php'],
         'lineNumbers' => $handle === 'snippet',
-        'showLanguageDropdown' => true,
+        'showLanguageDropdown' => $default === '',
+        'defaultValue' => $default,
+        'wordWrap' => $handle === 'seeded',
         'searchable' => true,
     ]);
     checkSave($app->fields->saveField($field), $field);
@@ -90,6 +92,7 @@ $entry = new Entry([
 ]);
 $entry->setFieldValue('snippet', 'let answer = 42;');
 $entry->setFieldValue('extra', "\n猫 & <b>\n\n");
+$entry->setFieldValue('seeded', '0');
 checkSave($app->elements->saveElement($entry), $entry);
 file_put_contents('entry', (string)$entry->id);
 $entry->setScenario(Entry::SCENARIO_LIVE);

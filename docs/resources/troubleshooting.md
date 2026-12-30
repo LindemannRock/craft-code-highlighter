@@ -14,6 +14,20 @@ The [Code field](../feature-tour/code-field.md) saves the entire snippet, includ
 
 Enter the snippet before publishing. Choosing a language alone leaves the field empty. A value of `0` counts as content. If the snippet is optional, a site administrator can clear **Required** for that field in the entry type’s field layout.
 
+## A snippet containing only `0` disappears or shows the default code
+
+1. Check the saved source with `{{ entry.myCodeField.getRaw() }}` before saving the entry again. Replace `myCodeField` with your field handle.
+2. If the source is still `0`, update Code Highlighter and reopen the entry. If you already saved the default over it, restore the snippet from a revision or enter `0` again.
+
+Older versions treated `0` as blank when displaying the field. The editor now keeps a saved `0` and accepts `0` as the **Default Value** for an empty field.
+
+## Long lines stop wrapping when I use `.render()`
+
+1. Check that **Word Wrap** is on in the [Code field settings](../feature-tour/code-field.md).
+2. Look for `wordWrap: false` in your [render options](../template-guides/displaying-code.md). Remove it to inherit the field setting.
+
+If changing only the copy button still disables wrapping, update Code Highlighter. Older versions dropped the field’s wrap setting during explicit rendering. With the update, `{{ entry.myCodeField.render({showCopy: false}) }}` hides the button and keeps the field’s wrapping.
+
 ## Why are some labels still in English after I select Bokmål?
 
 Check that your account **Language** is Norwegian Bokmål. Changing the formatting locale alone leaves the interface language unchanged. If you use custom translations, check the [Bokmål override path](translations.md) for this plugin. Shared controls use `translations/nb/lindemannrock-base.php`.
