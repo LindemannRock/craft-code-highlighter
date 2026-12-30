@@ -67,6 +67,7 @@
 			"@platform-check",
 			"@composer-audit",
 			"bash scripts/check-asset-build",
+			"bash scripts/check-package-boundary",
 			"@ci",
 			"@test",
 			"@check-quality-platform",

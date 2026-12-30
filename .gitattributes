@@ -1,4 +1,7 @@
 # Exclude dev/build files from Packagist distribution
+/tests/ export-ignore
+/fixtures/ export-ignore
+/package.json export-ignore
 ecs.php export-ignore
 phpstan.neon export-ignore
 

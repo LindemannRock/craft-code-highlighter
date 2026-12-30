@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# @copyright Copyright (c) 2026 LindemannRock
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Never stage in the developer's index or leave candidate blobs in their repository.
+[[ "$(git rev-parse --show-toplevel)" == "$(pwd -P)" ]] || {
+    echo "Package verification requires the plugin Git checkout." >&2
+    exit 1
+}
+scratch="$(mktemp -d "${TMPDIR:-/tmp}/code-highlighter-archive.XXXXXXXX")"
+cleanup() {
+    local result=$?
+    trap '' HUP INT TERM
+    if ! rm -rf -- "$scratch"; then
+        echo "Could not remove $scratch" >&2
+        if (( result == 0 )); then result=1; fi
+    fi
+    exit "$result"
+}
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+objects="$(git rev-parse --path-format=absolute --git-path objects)"
+export GIT_ALTERNATE_OBJECT_DIRECTORIES="$objects"
+export GIT_OBJECT_DIRECTORY="$scratch/objects"
+export GIT_INDEX_FILE="$scratch/index"
+mkdir "$GIT_OBJECT_DIRECTORY"
+git read-tree HEAD
+# Standalone composer install creates an untracked lock before running this gate.
+git add -u
+git ls-files --others --exclude-standard -z -- . ':!composer.lock' > "$scratch/new"
+if [[ -s "$scratch/new" ]]; then
+    git --literal-pathspecs add --pathspec-from-file="$scratch/new" --pathspec-file-nul
+fi
+tree="$(git write-tree)"
+echo "Checking customer archive for tree $tree"
+git archive --format=tar "$tree" > "$scratch/package.tar"
+tar -tf "$scratch/package.tar" > "$scratch/paths"
+node scripts/check-package-files.mjs < "$scratch/paths"
