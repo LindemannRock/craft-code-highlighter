@@ -2,7 +2,7 @@
 	"name": "lindemannrock/craft-code-highlighter",
 	"description": "Lightweight syntax highlighting for Craft CMS using Prism.js",
 	"type": "craft-plugin",
-	"version": "5.8.1",
+	"version": "5.8.2",
 	"keywords": [
 		"craft",
 		"cms",
