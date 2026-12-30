@@ -13,7 +13,7 @@ use Craft;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @since 5.9.0
+ * @since 5.8.2
  */
 final class TranslationLocaleResolutionTest extends TestCase
 {

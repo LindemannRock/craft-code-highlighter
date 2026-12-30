@@ -15,7 +15,7 @@ use lindemannrock\codehighlighter\models\CodeValue;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/** @since 5.9.0 */
+/** @since 5.8.2 */
 final class CodeFieldValueTest extends TestCase
 {
     public static function templateModes(): array
