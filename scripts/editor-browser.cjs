@@ -278,6 +278,8 @@ async function checkFrontend(page, base) {
             {% autoescape 'html' %}
                 <section id="direct">{{ sample.snippet }}</section>
                 <section id="explicit">{{ sample.extra.render() }}</section>
+                <section id="override">{{ '0'|prism('php', {fontFamily: 'Consolas', fontSize: 16}) }}</section>
+                <section id="stylesheet">{{ sample.seeded.render({fontFamily: ''}) }}</section>
                 <section id="zero">{{ sample.seeded }}{{ sample.seeded.render() }}</section>
                 <section id="css">{{ 'a { color: #ff0000; }'|highlight('css', {
                     showCopy: true, matchBraces: true, inlineColor: true
@@ -332,6 +334,42 @@ async function checkFrontend(page, base) {
         );
         await page.locator('#css .toolbar .code-copy-button').click();
         assert.equal(await page.evaluate(() => window.copied), 'a { color: #ff0000; }');
+        await checkTypography(page);
         console.log('Frontend highlighting, Twig, plugins and theme passed', file);
+    }
+}
+
+async function checkTypography(page) {
+    const fonts = (section) =>
+        page.locator(`#${section} pre, #${section} code`).evaluateAll((nodes) =>
+            nodes.map((node) => {
+                const style = getComputedStyle(node);
+                return [style.fontFamily, style.fontSize];
+            }),
+        );
+    const stylesheet = {content: '.code-highlighter-wrapper { --code-highlighter-font-family: serif; }'};
+    const fallback = ['serif', '14px'];
+    const bundled = ['monospace', '14px'];
+    assert.deepEqual(await fonts('direct'), [bundled, bundled]);
+    await page.addStyleTag(stylesheet);
+    assert.deepEqual(await fonts('direct'), [fallback, fallback]);
+
+    const fs = require('fs');
+    const config = 'config/code-highlighter.php';
+    assert.match(process.cwd(), /^\/tmp\/chcp\.[a-zA-Z0-9]{8}$/);
+    fs.writeFileSync(config, `<?php return ['*' => ['fontFamily' => '"JetBrains Mono", monospace']];`, {flag: 'wx'});
+    try {
+        await page.reload();
+        await page.waitForSelector('#direct .token.keyword');
+        await page.addStyleTag(stylesheet);
+        const configured = ['"JetBrains Mono", monospace', '14px'];
+        for (const section of ['direct', 'explicit', 'css']) {
+            assert.deepEqual(await fonts(section), [configured, configured]);
+        }
+        const override = ['Consolas', '16px'];
+        assert.deepEqual(await fonts('override'), [override, override]);
+        assert.deepEqual(await fonts('stylesheet'), [fallback, fallback]);
+    } finally {
+        fs.unlinkSync(config);
     }
 }

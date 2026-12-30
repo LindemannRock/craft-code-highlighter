@@ -21,12 +21,12 @@ Keep only the keys you want to manage in code. The sample includes defaults, and
 | `defaultLanguage` | `string` | `'php'` | Default language for new Code fields. |
 | `availableLanguages` | `array` | `['markup','css','clike','javascript','php','bash','twig','yaml','json']` | Which languages appear in the field's language dropdown. An empty array allows all 110 [editor languages](../feature-tour/languages.md). Include the default language when supplying a list. |
 
-## Editor defaults
+## Code typography
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `defaultFontSize` | `int` | `14` | Control Panel editor font size in pixels (8–24). |
-| `fontFamily` | `string` | `''` | Stores the optional font stack. For visible front-end changes, use the [wrapper variables](../developers/front-end-css.md#wrapper-variables) or pass `fontFamily` when rendering. |
+| `fontFamily` | `string` | `''` | Default font stack for front-end code blocks, for example `"JetBrains Mono", monospace`. Leave **Font Family (Optional)** blank to use your [stylesheet](../developers/front-end-css.md#wrapper-variables). |
 
 ## Highlighting features
 

@@ -9,6 +9,7 @@ namespace lindemannrock\codehighlighter\tests;
 use Craft;
 use craft\elements\Entry;
 use craft\web\View;
+use lindemannrock\codehighlighter\CodeHighlighter;
 use lindemannrock\codehighlighter\fields\CodeHighlighterField;
 use lindemannrock\codehighlighter\models\CodeValue;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -107,6 +108,69 @@ final class CodeFieldValueTest extends TestCase
             $override = $view->renderString('{{ value.render({wordWrap: opposite}) }}', $variables, $mode, escapeHtml: true);
             $this->assertSame(!$wrap, str_contains($override, 'wrap-lines'));
             $this->assertSame(str_replace(' wrap-lines', '', $direct), str_replace(' wrap-lines', '', $override));
+        }
+    }
+
+    public function testFontFamilyIsResolvedForEachBlockIndependently(): void
+    {
+        $settings = CodeHighlighter::$plugin->getSettings();
+        $original = $settings->fontFamily;
+        $value = (new CodeHighlighterField(['language' => 'php', 'wordWrap' => true]))->normalizeValue('0');
+        try {
+            $this->assertSame('', $original);
+            $this->assertStringNotContainsString('style=', (string)$value);
+            $settings->fontFamily = " \t ";
+            $this->assertStringNotContainsString('style=', (string)$value);
+
+            $settings->fontFamily = '"JetBrains Mono", monospace';
+            $html = Craft::$app->getView()->renderString(
+                <<<'TWIG'
+                {{ value }}
+                {{ value.render() }}
+                {{ '0'|highlight('php') }}
+                {{ '0'|prism('php', {fontFamily: null}) }}
+                {{ value.render({fontFamily: 'Consolas', fontSize: 16}) }}
+                {{ value.render({fontFamily: ''}) }}
+                {{ value.render({fontFamily: '   '}) }}
+                {{ value }}
+                TWIG,
+                ['value' => $value],
+                View::TEMPLATE_MODE_SITE,
+                escapeHtml: true
+            );
+            $blocks = explode("\n", $html);
+            $this->assertCount(8, $blocks);
+            foreach ([0, 1, 2, 3, 7] as $index) {
+                $this->assertStringContainsString('style="--code-highlighter-font-family: &quot;JetBrains Mono&quot;, monospace"', $blocks[$index]);
+            }
+            $this->assertStringContainsString('style="--code-highlighter-font-size: 16px; --code-highlighter-font-family: Consolas"', $blocks[4]);
+            foreach ([5, 6] as $index) {
+                $this->assertStringNotContainsString('style=', $blocks[$index]);
+            }
+            foreach ($blocks as $block) {
+                $this->assertStringContainsString('>0</code>', $block);
+            }
+            $this->assertStringContainsString('wrap-lines', $blocks[4]);
+        } finally {
+            $settings->fontFamily = $original;
+        }
+    }
+
+    public function testConfiguredAndExplicitFontFamiliesStayInsideOneEscapedDeclaration(): void
+    {
+        $settings = CodeHighlighter::$plugin->getSettings();
+        $original = $settings->fontFamily;
+        $value = new CodeValue('<b>', 'php');
+        $unsafe = "'A&B', \"Mono\";{}\\url(x)<tag>";
+        try {
+            $explicit = (string)$value->render(['fontFamily' => $unsafe]);
+            $settings->fontFamily = $unsafe;
+            $this->assertStringContainsString('style="--code-highlighter-font-family: &#039;A&amp;B&#039;, &quot;Mono&quot;urlx&lt;tag&gt;"', $explicit);
+            $this->assertStringContainsString('>&lt;b&gt;</code>', $explicit);
+            $this->assertSame($explicit, (string)$value);
+            $this->assertStringNotContainsString('style=', (string)$value->render(['fontFamily' => ' ;{}() ']));
+        } finally {
+            $settings->fontFamily = $original;
         }
     }
 

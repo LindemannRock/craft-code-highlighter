@@ -20,7 +20,7 @@ The theme stylesheet and any enabled Prism plugin assets are loaded automaticall
 
 ## Wrapper variables
 
-The field’s **Font Size** controls the editor. For the site, set these properties on the wrapper in your stylesheet or pass `fontSize` and `fontFamily` to [`.render()`](../template-guides/displaying-code.md#re-render-with-overrides):
+To control typography in CSS, leave [Font Family](../get-started/configuration.md#code-typography) blank and set the wrapper properties in your stylesheet. Both `<pre>` and `<code>` use them. The field’s **Font Size** controls the Control Panel editor.
 
 ```css
 .code-highlighter-wrapper {
@@ -31,8 +31,10 @@ The field’s **Font Size** controls the editor. For the site, set these propert
 
 | Variable | Purpose |
 |----------|---------|
-| `--code-highlighter-font-size` | Code font size. |
-| `--code-highlighter-font-family` | Code font family. |
+| `--code-highlighter-font-size` | Defaults to `--code-font-size`, then `14px`. |
+| `--code-highlighter-font-family` | Defaults to `--code-font-family`, then `monospace`. |
+
+A configured family sets the wrapper variable inline, so it takes precedence over a normal stylesheet declaration. If your site already sets the variable in CSS, clear any saved family to keep that design. For one block, [pass a different family or size](../template-guides/displaying-code.md#re-render-with-overrides) or use `fontFamily: ''` to let CSS choose the family.
 
 ## Copy button variables
 

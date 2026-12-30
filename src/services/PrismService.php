@@ -3,7 +3,7 @@
  * Code Highlighter plugin for Craft CMS 5.x
  *
  * @link      https://lindemannrock.com
- * @copyright Copyright (c) 2025 LindemannRock
+ * @copyright Copyright (c) 2025-2026 LindemannRock
  */
 
 namespace lindemannrock\codehighlighter\services;
@@ -78,17 +78,17 @@ class PrismService extends Component
         // (CSS fallback chain in frontend.css handles defaults via --code-font-size)
         $fontSize = $options['fontSize'] ?? null;
 
-        // Only inline font-family when explicitly passed in options
-        $fontFamily = $options['fontFamily'] ?? null;
+        // Null inherits the configured stack. An explicit blank leaves the choice to CSS.
+        $fontFamily = $options['fontFamily'] ?? $settings->fontFamily;
 
         // Build inline styles for CSS variables
         $styles = [];
         if ($fontSize) {
             $styles[] = sprintf('--code-highlighter-font-size: %dpx', $fontSize);
         }
-        if ($fontFamily) {
-            // Strip characters that could enable CSS injection
-            $safeFontFamily = preg_replace('/[{}();\\\\]/', '', $fontFamily);
+        // Strip CSS delimiters before checking whether a usable value remains.
+        $safeFontFamily = trim(preg_replace('/[{}();\\\\]/', '', $fontFamily));
+        if ($safeFontFamily !== '') {
             $styles[] = sprintf('--code-highlighter-font-family: %s', htmlspecialchars($safeFontFamily, ENT_QUOTES));
         }
 

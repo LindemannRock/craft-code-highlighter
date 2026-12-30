@@ -2,7 +2,9 @@
 
 Use `CodeHighlighterTrait` to render snippets from a Craft module or plugin. Your project must include the Composer package `lindemannrock/craft-code-highlighter` so PHP can load the trait. If the package is missing, PHP cannot load a class that uses it.
 
-When the package is present but the plugin is disabled or uninstalled in Craft, `highlightCode()` returns escaped `<pre><code>` markup.
+With the plugin enabled, `highlightCode()` inherits the [configured font family](../get-started/configuration.md#code-typography). Pass `'fontFamily' => 'Consolas, monospace'` for one block or `'fontFamily' => ''` to let CSS choose.
+
+When the package is present but the plugin is disabled or uninstalled in Craft, `highlightCode()` returns escaped `<pre><code>` markup without a wrapper or font styles.
 
 > Available since 5.4.0.
 

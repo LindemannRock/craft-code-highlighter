@@ -78,7 +78,9 @@ The [language guide](../feature-tour/languages.md) explains why some bundled Pri
 
 ## Changing Font Family has no effect on my site
 
-The **Font Family (Optional)** setting saves the value, but the front-end renderer does not apply it automatically. Set `--code-highlighter-font-family` on [the wrapper](../developers/front-end-css.md#wrapper-variables) for all blocks or pass `fontFamily` to [`.render()`](../template-guides/displaying-code.md#re-render-with-overrides) for one block.
+1. Check `fontFamily` in `config/code-highlighter.php`. A value there overrides the Control Panel, even when it’s blank.
+2. Inspect the block’s [wrapper](../developers/front-end-css.md#wrapper-variables) for an inline `--code-highlighter-font-family`. A [template override](../template-guides/displaying-code.md#re-render-with-overrides) can replace the configured stack or leave it to CSS.
+3. If the computed family on `<code>` is correct but the typeface looks different, check that the font is installed or loaded by your site. Code Highlighter only sets the font stack. The browser uses the next available font.
 
 ## My copy-button CSS overrides don't apply
 

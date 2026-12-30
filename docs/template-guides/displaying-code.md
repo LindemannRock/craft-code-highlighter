@@ -39,7 +39,9 @@ Use `.render()` to highlight the same code with different options — handy to o
 
 Omitted options keep the field’s language, line numbers, word wrap, copy button and brace matching. For example, `{{ entry.myCodeField.render({showCopy: false}) }}` hides the copy button and keeps the existing wrap setting. Use `wordWrap: true` to wrap long lines for a narrow column.
 
-For a different typeface on one block, pass `fontSize: 16` (pixels) and `fontFamily: 'Consolas, monospace'`. For site-wide changes, use [CSS variables](../developers/front-end-css.md#wrapper-variables).
+Printed fields, `.render()` and both filters use the [configured font family](../get-started/configuration.md#code-typography). To change just one block, pass `fontFamily: 'Consolas, monospace'`. You can set the size independently with `fontSize: 16` (pixels).
+
+Omit `fontFamily` or pass `null` to inherit the setting. Pass an empty string to use [stylesheet defaults](../developers/front-end-css.md#wrapper-variables) for this block, even when a family is configured. Whitespace alone also counts as blank.
 
 ## Highlight any string
 
