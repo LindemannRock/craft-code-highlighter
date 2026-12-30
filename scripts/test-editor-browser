@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# @copyright Copyright (c) 2026 LindemannRock
+# Separate live check in the DDEV MySQL workspace. Supply the absolute path to
+# an installed Playwright module via PLAYWRIGHT_PATH. Uses system Chromium.
+set -euo pipefail
+package="$(cd "$(dirname "$0")/.." && pwd -P)"
+: "${PLAYWRIGHT_PATH:?Provide an absolute path to Playwright}"
+[[ "$PLAYWRIGHT_PATH" = /* && -d "$PLAYWRIGHT_PATH" && -x /usr/bin/chromium ]]
+[[ "$package" = /var/www/html/plugins/code-highlighter && "${IS_DDEV_PROJECT:-}" = true ]]
+[[ "$(realpath /var/www/html/vendor/lindemannrock/craft-code-highlighter)" = "$package" ]]
+pid= created= account= interrupted=
+db=chcp$(openssl rand -hex 8)
+sql(){ MYSQL_PWD=root mysql -hdb -uroot -Nse "$1"; }
+cleanup() {
+    local result=$? failed=0
+    trap '' HUP INT TERM
+    set +e
+    if [[ -n "$pid" ]]; then
+        kill "$pid"
+        wait "$pid"
+        if kill -0 "$pid" 2>/dev/null; then failed=1; fi
+    fi
+    if [[ -n "$created" ]]; then
+        sql "DROP DATABASE $db" || failed=1
+        [[ "$(sql "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name='$db'")" = 0 ]] || failed=1
+    fi
+    if [[ -n "$account" ]]; then
+        sql "DROP USER '$db'@'%'" || failed=1
+        [[ "$(sql "SELECT COUNT(*) FROM mysql.user WHERE user='$db'")" = 0 ]] || failed=1
+        [[ "$(sql "SELECT COUNT(*) FROM mysql.db WHERE User='$db'")" = 0 ]] || failed=1
+    fi
+    cd /tmp
+    rm -rf -- "$root"
+    [[ ! -e "$root" ]] || failed=1
+    echo "Cleanup $root $db database, account and server: failures=$failed"
+    if (( result != 0 )); then exit "$result"; fi
+    exit "$failed"
+}
+# Defer signals while recording ownership. Let each CREATE finish before
+# deciding whether its resource belongs to this run.
+trap 'interrupted=1' HUP INT TERM
+root=$(mktemp -d /tmp/chcp.XXXXXXXX)
+trap cleanup EXIT
+cd "$root"
+echo "Disposable editor project $root, database and account $db"
+
+(trap '' HUP INT TERM; sql "CREATE DATABASE $db")
+created=1
+pw=$(openssl rand -hex 16)
+(trap '' HUP INT TERM; sql "CREATE USER '$db'@'%' IDENTIFIED BY '$pw'")
+account=1
+trap 'exit 130' HUP INT TERM
+if [[ -n "$interrupted" ]]; then exit 130; fi
+sql "GRANT ALL ON $db.* TO '$db'@'%'"
+port=$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1])')
+url=http://127.0.0.1:$port
+mkdir -p config templates storage web/cpresources
+vendor=/var/www/html/vendor
+run=(env -i
+    PLAYWRIGHT_PATH="$PLAYWRIGHT_PATH" PATH="$PATH" HOME="$root" TMPDIR="$root"
+    CRAFT_BASE_PATH="$root" CRAFT_VENDOR_PATH="$vendor" CRAFT_WEB_ROOT="$root/web"
+    CRAFT_DB_DSN="mysql:host=db;dbname=$db" CRAFT_DB_USER="$db" CRAFT_DB_PASSWORD="$pw"
+    CRAFT_SECURITY_KEY="$(openssl rand -hex 24)" CRAFT_BASE_URL="$url"
+    CRAFT_RUN_QUEUE_AUTOMATICALLY=false CRAFT_ALLOW_UPDATES=false CRAFT_OMIT_SCRIPT_NAME_IN_URLS=true)
+echo '<?php require "/var/www/html/vendor/autoload.php"; exit((require "/var/www/html/vendor/craftcms/cms/bootstrap/console.php")->run());' > craft
+echo '<?php $_SERVER += $_ENV; require "/var/www/html/vendor/autoload.php"; (require "/var/www/html/vendor/craftcms/cms/bootstrap/web.php")->run();' > web/index.php
+echo '<?php if(is_file(__DIR__."/web".parse_url($_SERVER["REQUEST_URI"],PHP_URL_PATH)))return false; $_SERVER["SCRIPT_NAME"]="/index.php"; require __DIR__."/web/index.php";' > route.php
+"${run[@]}" php craft install/craft --interactive=0 --username=editor --password="$pw" --email=editor@example.test --site-name=Fixture --site-url="$url/" --language=en-US |tail -4
+"${run[@]}" php craft plugin/install code-highlighter --interactive=0 |tail -4
+cp "$package/tests/EditorProject.php" fixture.php
+"${run[@]}" php fixture.php
+
+"${run[@]}" php -d variables_order=EGPCS -d session.save_path="$root" -S "127.0.0.1:$port" -t "$root/web" "$root/route.php" >server.log 2>&1 &
+pid=$!
+sleep .3
+kill -0 "$pid"
+"${run[@]}" node "$package/scripts/editor-browser.cjs"

@@ -22,7 +22,9 @@
     {% set effectiveLineNumbers = field.getEffectiveLineNumbers() %}
     <pre spellcheck="false" style="min-height: {{ editorHeight }}px; font-size: {{ fontSize }}px; {{ field.wordWrap ? 'white-space: pre-wrap; word-wrap: break-word;' : '' }}" class="code-editor prism-syntax-highlighter {{ effectiveLineNumbers ? 'line-numbers' : '' }}"><code style="tab-size: {{ tabWidth }}; -moz-tab-size: {{ tabWidth }}; min-height: {{ editorHeight }}px; font-size: {{ fontSize }}px;" class="{{ languageClass }} {{ effectiveLineNumbers ? 'line-numbers' : '' }}" contenteditable>{% if value | length %}{{ value }}{% endif %}</code></pre>
 
-    <textarea name="{{ name }}[code]" class="code-textarea" style="display:none">{{ value }}</textarea>
+    {# HTML discards the first newline after the opening textarea tag. #}
+    <textarea name="{{ name }}[code]" class="code-textarea" style="display:none">
+{{ value }}</textarea>
     <input type="hidden" name="{{ name }}[language]" value="{{ activeLanguage }}" class="code-lang-value">
 </div>
 
@@ -86,31 +88,34 @@ initCodeHighlighterField(document.getElementById('{{ namespacedId }}-field'));
             }, Promise.resolve());
         }
 
+        var revision = 0;
+        var langInput = fieldEl.querySelector('.code-lang-value');
         selector.addEventListener('change', function() {
             var newLang = this.value;
 
-            // Function to apply language change after component is loaded
+            var current = ++revision;
+            langInput.value = newLang;
+            langInput.dispatchEvent(new Event('change', { bubbles: true }));
+
+            // Only this field's latest request may change its highlighting.
             function applyLanguageChange() {
-                // Update classes
+                if (current !== revision) {
+                    return;
+                }
+
                 var lineNumbersClass = {{ effectiveLineNumbers ? "'line-numbers'" : "''" }};
                 codeEl.className = 'language-' + newLang + (lineNumbersClass ? ' ' + lineNumbersClass : '');
                 preEl.className = 'code-editor prism-syntax-highlighter ' + (lineNumbersClass ? lineNumbersClass + ' ' : '') + 'language-' + newLang;
 
-                // Update hidden language input (for saving)
-                var langInput = fieldEl.querySelector('.code-lang-value');
-                if (langInput) {
-                    langInput.value = newLang;
-                    langInput.dispatchEvent(new Event('change', { bubbles: true }));
-                }
-
-                // Re-highlight
-                if (typeof Prism !== 'undefined') {
-                    Prism.highlightElement(codeEl);
-                }
+                codeEl.dispatchEvent(new Event('code-language-change'));
             }
 
             var languagesToLoad = (languageDependencies[newLang] || []).concat([newLang]);
-            loadLanguages(languagesToLoad).then(applyLanguageChange);
+            loadLanguages(languagesToLoad).then(applyLanguageChange, function(error) {
+                if (current === revision) {
+                    console.warn(error);
+                }
+            });
         });
     }
 })();

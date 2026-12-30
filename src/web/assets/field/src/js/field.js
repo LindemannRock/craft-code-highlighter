@@ -11,6 +11,32 @@
 ;(function() {
     'use strict';
 
+    // Prism can also highlight automatically after field initialization. Keep the
+    // final line selectable on every pass without putting padding in the buffer.
+    if (typeof Prism !== 'undefined') {
+        Prism.hooks.add('complete', function(env) {
+            if (!env.element.matches('.code-highlighter-field code[contenteditable]')) {
+                return;
+            }
+
+            // Prism encodes nonbreaking spaces as spaces. Restore the original
+            // text inside the tokens before the next edit reads the buffer.
+            if (env.code.includes('\u00a0')) {
+                var walker = document.createTreeWalker(env.element, NodeFilter.SHOW_TEXT);
+                var offset = 0;
+                while (walker.nextNode()) {
+                    var node = walker.currentNode;
+                    node.data = env.code.slice(offset, offset + node.length);
+                    offset += node.length;
+                }
+            }
+
+            if (env.code.endsWith('\n')) {
+                env.element.appendChild(document.createElement('br'));
+            }
+        });
+    }
+
     /**
      * Initialize a Code Highlighter field.
      *
@@ -35,43 +61,37 @@
         // (it only checks ctrlKey, not metaKey, so Cmd+Z fails on macOS)
         rng.initUndo(false);
 
-        // Syntax highlighting via Prism
+        // Highlight a snapshot without disturbing the range used by undo or paste.
         function highlight() {
-            rng.bounds('selection');
-            // Ensure trailing newline for proper Prism rendering
-            if (!/\n$/.test(codeEl.textContent)) {
-                codeEl.textContent += '\n';
-            }
+            var selection = rng.clone().bounds('selection');
             if (typeof Prism !== 'undefined') {
                 Prism.highlightElement(codeEl);
             }
-            rng.select();
+            selection.select();
         }
 
-        // Initial highlight
         highlight();
+        codeEl.addEventListener('code-language-change', highlight);
 
-        // Re-highlight on every input
-        rng.listen('input', highlight);
+        // Native edits and bililiteRange paste, indentation and history all emit input.
+        rng.listen('input', function() {
+            var content = rng.all();
+            highlight();
+            if (textarea.value === content) {
+                return;
+            }
 
-        /**
-         * Sync code editor content to hidden textarea
-         */
-        function syncToTextarea() {
-            var content = rng.text();
             textarea.value = content;
-
-            // Trigger Craft's autosave mechanism
             textarea.dispatchEvent(new Event('input', { bubbles: true }));
             textarea.dispatchEvent(new Event('change', { bubbles: true }));
-        }
+        });
 
         // Handle keyboard shortcuts
         codeEl.addEventListener('keydown', function(e) {
             // Tab — insert tab character
             if (e.keyCode === 9 && !e.ctrlKey && !e.metaKey) {
                 e.preventDefault();
-                rng.sendkeys('{tab}');
+                rng.bounds('selection').sendkeys('{tab}').select();
                 return;
             }
 
@@ -110,17 +130,6 @@
                 return;
             }
         });
-
-        // Sync to textarea on every keyup
-        codeEl.addEventListener('keyup', syncToTextarea);
-
-        // Sync after paste (handled by bililiteRange, but sync textarea after)
-        codeEl.addEventListener('paste', function() {
-            setTimeout(syncToTextarea, 10);
-        });
-
-        // Initial sync
-        syncToTextarea();
     };
 
 })();

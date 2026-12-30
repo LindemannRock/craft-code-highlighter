@@ -440,6 +440,11 @@ class CodeHighlighterField extends Field
         );
     }
 
+    public function isValueEmpty(mixed $value, ElementInterface $element): bool
+    {
+        return parent::isValueEmpty($value instanceof CodeValue ? $value->getRaw() : $value, $element);
+    }
+
     public function serializeValue(mixed $value, ?ElementInterface $element = null): mixed
     {
         // Convert CodeValue to JSON with code + language

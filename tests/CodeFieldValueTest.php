@@ -90,6 +90,37 @@ final class CodeFieldValueTest extends TestCase
         $this->assertSame(json_encode('猫π'), json_encode($value));
     }
 
+    public static function requiredInputs(): array
+    {
+        return [
+            'missing' => [null, true],
+            'legacy blank' => ['', true],
+            'legacy zero' => ['0', false],
+            'legacy source' => ['echo 1;', false],
+            'cleared' => [['code' => '', 'language' => 'json'], true],
+            'stored blank' => ['{"code":"","language":"css"}', true],
+            'zero' => [['code' => '0', 'language' => 'json'], false],
+            'whitespace' => [['code' => " \t\n"], false],
+            'trailing lines' => [['code' => "\n猫 & <b>\n\n"], false],
+        ];
+    }
+
+    #[DataProvider('requiredInputs')]
+    public function testEmptinessFollowsSourceAcrossStorage(mixed $input, bool $empty): void
+    {
+        $field = new CodeHighlighterField(['language' => 'javascript']);
+        $entry = new Entry();
+        $value = $field->normalizeValueFromRequest($input, $entry);
+        $this->assertSame($empty, $field->isValueEmpty($value, $entry));
+
+        $stored = $field->serializeValueForDb($value, $entry);
+        $fresh = $field->normalizeValue($stored, $entry);
+        $this->assertSame($empty, $field->isValueEmpty($fresh, $entry));
+        $this->assertSame($value?->getRaw(), $fresh?->getRaw());
+        $this->assertSame($value?->getLanguage(), $fresh?->getLanguage());
+        $this->assertSame($value?->getRaw() ?? '', $field->getSearchKeywords($fresh, $entry));
+    }
+
     public function testEmptyInputAndEmptyCodeRenderAsBlank(): void
     {
         $field = new CodeHighlighterField(['language' => 'php']);

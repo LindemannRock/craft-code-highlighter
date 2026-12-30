@@ -70,7 +70,7 @@
 			"@ci",
 			"@test",
 			"@check-quality-platform",
-			"node --test scripts/test-pre-commit.mjs"
+			"node --test scripts/test-pre-commit.mjs scripts/test-editor.mjs"
 		],
 		"check-quality-platform": "phpstan analyse --no-progress --level=5 .githooks/quality-platform.php"
 	},

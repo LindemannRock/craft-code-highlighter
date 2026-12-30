@@ -2,6 +2,18 @@
 
 Common issues and how to resolve them. If something here doesn't cover your case, [open an issue](https://github.com/LindemannRock/craft-code-highlighter/issues).
 
+## My snippet is missing or has the wrong language after saving
+
+1. If the editor still shows the complete snippet, copy it somewhere safe before reloading. Otherwise, check an earlier entry revision or backup.
+2. Update Code Highlighter and reload any open entry tabs. Older editors could submit only the selected text, or save an earlier language if its highlighting finished loading last.
+3. Restore the complete snippet, choose its language, then save and reopen the entry to check both. Updating cannot recover text already lost.
+
+The [Code field](../feature-tour/code-field.md) saves the entire snippet, including trailing line breaks. You can save as soon as you choose a language, even while the colours are still loading.
+
+## Craft says a required Code field cannot be blank
+
+Enter the snippet before publishing. Choosing a language alone leaves the field empty. A value of `0` counts as content. If the snippet is optional, a site administrator can clear **Required** for that field in the entry type’s field layout.
+
 ## Why are some labels still in English after I select Bokmål?
 
 Check that your account **Language** is Norwegian Bokmål. Changing the formatting locale alone leaves the interface language unchanged. If you use custom translations, check the [Bokmål override path](translations.md) for this plugin. Shared controls use `translations/nb/lindemannrock-base.php`.
