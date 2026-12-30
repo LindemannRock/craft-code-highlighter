@@ -1,6 +1,6 @@
 # Changelog
 
-## [5.8.2](https://github.com/LindemannRock/craft-code-highlighter/compare/v5.8.1...v5.8.2) (2026-12-30)
+## [5.8.2](https://github.com/LindemannRock/craft-code-highlighter/compare/v5.8.1...v5.8.2) - 2026-12-30
 
 
 ### Fixed
