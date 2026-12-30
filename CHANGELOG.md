@@ -1,5 +1,24 @@
 # Changelog
 
+## [5.8.2](https://github.com/LindemannRock/craft-code-highlighter/compare/v5.8.1...v5.8.2) - 2026-12-30
+
+
+### Fixed
+
+* **cp:** display Norwegian Bokmål for Craft accounts ([714689a](https://github.com/LindemannRock/craft-code-highlighter/commit/714689a5f27cba1b7617b5e8169c731e5f02e15c))
+* **deps:** require Base 5.44.0 ([6771b0e](https://github.com/LindemannRock/craft-code-highlighter/commit/6771b0ef539419825bb71789843234f017e03bc0))
+* **deps:** require Craft 5.12.7 ([7c402ec](https://github.com/LindemannRock/craft-code-highlighter/commit/7c402ec525ee91cb522e9745fc721d1d2e0b989e))
+* **deps:** ship Prism 1.30.0 and verify bundled assets against the npm lockfile ([e383431](https://github.com/LindemannRock/craft-code-highlighter/commit/e383431fbd64d852eef17ca6ffa42189eeb5a857))
+* exclude tests and private build files from package archives ([0a12e79](https://github.com/LindemannRock/craft-code-highlighter/commit/0a12e7985688f1545eb7733ca95fe3f7334b3c8b))
+* **fields:** preserve code rendering with current Twig versions ([503138b](https://github.com/LindemannRock/craft-code-highlighter/commit/503138bffc06024983d305f4bea793d714b69154))
+* **fields:** preserve full snippets and selected languages and reject empty required fields ([b247376](https://github.com/LindemannRock/craft-code-highlighter/commit/b247376a91efdefa4665d815f4803b5c97049d3d))
+* **fields:** preserve literal zero and inherit word wrap in explicit renders ([4eb7a6a](https://github.com/LindemannRock/craft-code-highlighter/commit/4eb7a6a80938382dc2698a8386febcd1e9bf52f6))
+* **fields:** support Craft Cloud asset delivery ([8674384](https://github.com/LindemannRock/craft-code-highlighter/commit/86743842108bd083d44603fe0dc8e480dd492626))
+* **i18n:** remove error summary translations across multiple locales ([4efb76a](https://github.com/LindemannRock/craft-code-highlighter/commit/4efb76a792beea79c7aae7e585e0eec7c858d177))
+* remove translation category from error summary in settings ([2607ea6](https://github.com/LindemannRock/craft-code-highlighter/commit/2607ea64384d88582908fad51b36752f7a6331a8))
+* remove unused linkMode parameter from error summary ([2805d31](https://github.com/LindemannRock/craft-code-highlighter/commit/2805d31d1c1125643a04acbef74cb9e3a9bfffc4))
+* **settings:** apply the configured font family to frontend code blocks ([5a8fba3](https://github.com/LindemannRock/craft-code-highlighter/commit/5a8fba378c014a04386ce3c524bb7773c1fbe435))
+
 ## [5.8.1](https://github.com/LindemannRock/craft-code-highlighter/compare/v5.8.0...v5.8.1) - 2026-06-18
 
 
