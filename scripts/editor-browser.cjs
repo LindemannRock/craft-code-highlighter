@@ -21,6 +21,7 @@ const read = () =>
         );
         const errors = [];
         page.on('pageerror', (e) => errors.push(e.message));
+        await checkFrontend(page, base);
         await page.goto(base + '/admin/login');
         await page.locator('input[type=text]:visible').fill('editor');
         await page.locator('input[type=password]:visible').fill(process.env.CRAFT_DB_PASSWORD);
@@ -261,3 +262,76 @@ const read = () =>
         await browser.close();
     }
 })();
+
+// Render the fixture before CP edits. Only the disposable Craft site owns these templates.
+async function checkFrontend(page, base) {
+    for (const [theme, file] of [
+        ['default', 'prism-default.min.css'],
+        ['dracula', 'prism-dracula.css'],
+    ]) {
+        require('fs').writeFileSync(
+            `templates/${theme}.twig`,
+            `
+            {% do craft.codeHighlighter.setTheme('${theme}') %}
+            {% set sample = craft.entries.section('samples').one() %}
+            <!doctype html><html><head>{{ head() }}</head><body>{{ beginBody() }}
+            {% autoescape 'html' %}
+                <section id="direct">{{ sample.snippet }}</section>
+                <section id="explicit">{{ sample.extra.render() }}</section>
+                <section id="zero">{{ sample.seeded }}{{ sample.seeded.render() }}</section>
+                <section id="css">{{ 'a { color: #ff0000; }'|highlight('css', {
+                    showCopy: true, matchBraces: true, inlineColor: true
+                }) }}</section>
+            {% endautoescape %}
+            {{ endBody() }}</body></html>
+        `,
+        );
+        const response = await page.goto(base + '/' + theme);
+        assert.equal(response.status(), 200);
+        await page.waitForSelector('#direct .token.keyword');
+        assert.equal(await page.locator('#direct .line-numbers-rows > span').count(), 1);
+        assert.equal(await page.locator('#explicit code').textContent(), '\n猫 & <b>\n\n');
+        assert.equal(await page.locator('#explicit b').count(), 0);
+        assert.deepEqual(await page.locator('#zero pre.wrap-lines code').allTextContents(), ['0', '0']);
+        const scripts = await page.evaluate(() =>
+            Array.from(document.scripts, (s) => new URL(s.src || location.href).pathname),
+        );
+        const index = (name) => {
+            const found = scripts.findIndex((src) => src.endsWith('/' + name));
+            assert.ok(found >= 0, name);
+            return found;
+        };
+        assert.ok(index('prism-core.min.js') < index('prism-toolbar.min.js'));
+        assert.ok(index('prism-toolbar.min.js') < index('copy-button.js'));
+        assert.ok(index('prism-css.min.js') < index('prism-css-extras.min.js'));
+        assert.ok(index('prism-css-extras.min.js') < index('prism-inline-color.min.js'));
+        assert.ok(
+            await page.evaluate(
+                (file) =>
+                    Array.from(document.styleSheets).some(
+                        (sheet) => sheet.href?.split('?')[0].endsWith('/themes/' + file) && sheet.cssRules.length,
+                    ),
+                file,
+            ),
+        );
+        assert.equal(
+            await page.locator('#css .inline-color').evaluate((el) => el.style.backgroundColor),
+            'rgb(255, 0, 0)',
+        );
+        await page.locator('#css .brace-open').click();
+        assert.equal(await page.locator('#css .brace-selected').count(), 2);
+        // Keep the machine clipboard private.
+        await page.evaluate(() =>
+            Object.defineProperty(navigator, 'clipboard', {
+                value: {
+                    writeText: async (text) => {
+                        window.copied = text;
+                    },
+                },
+            }),
+        );
+        await page.locator('#css .toolbar .code-copy-button').click();
+        assert.equal(await page.evaluate(() => window.copied), 'a { color: #ff0000; }');
+        console.log('Frontend highlighting, Twig, plugins and theme passed', file);
+    }
+}

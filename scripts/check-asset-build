@@ -2,6 +2,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/../src/web/assets"
+node ../../../scripts/prism-assets.mjs
 assets="$(pwd -P)"
 build="$(mktemp -d "${TMPDIR:-/tmp}/code-highlighter-build.XXXXXX")"
 trap 'rm -rf -- "$build"' EXIT
