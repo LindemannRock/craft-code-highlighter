@@ -48,12 +48,11 @@ Update Code Highlighter to a version that registers its field value with Twig’
 
 ## A language isn't in the field's dropdown
 
-**Quick checks:**
+1. In **Settings → Plugins → Code Highlighter**, expand **Available Languages**. Select the missing language or select all 110 choices. If the list is locked, check `availableLanguages` in your project config.
+2. Open the field in **Settings → Fields**. Check whether **Available Languages (Optional)** limits the list.
+3. If the entire switcher is missing, enable **Show Language Dropdown** and make sure the field offers at least two languages.
 
-1. Open **Settings → Plugins → Code Highlighter → Available Languages**.
-2. Is the language in that list (or is the list narrowed further on the field)?
-
-**Fix:** Add the language to **Available Languages**, or clear the list to offer all ~177. See [Languages](../feature-tour/languages.md).
+The [language guide](../feature-tour/languages.md) explains why some bundled Prism components have no menu entry.
 
 ## The wrong theme is showing
 
@@ -71,11 +70,15 @@ Update Code Highlighter to a version that registers its field value with Twig’
 1. Is **Enable Copy Button** on (plugin setting), or set on the field?
 2. View source — is the toolbar/copy script loaded?
 
-**Fix:** Enable the copy button globally or per field. If a field turns it on while the global setting is off, it loads just for that block. See [Highlighting features](../feature-tour/highlighting-features.md).
+**Fix:** Enable the copy button globally or per field. Check whether the template passes `showCopy: false`, which hides it for that block. See [Highlighting features](../feature-tour/highlighting-features.md).
 
 ## Inline colour swatches don't show
 
 **Fix:** Inline color only applies to **CSS** code, and the **Enable Inline Color** setting must be on. It activates when a block's language is CSS.
+
+## Changing Font Family has no effect on my site
+
+The **Font Family (Optional)** setting saves the value, but the front-end renderer does not apply it automatically. Set `--code-highlighter-font-family` on [the wrapper](../developers/front-end-css.md#wrapper-variables) for all blocks or pass `fontFamily` to [`.render()`](../template-guides/displaying-code.md#re-render-with-overrides) for one block.
 
 ## My copy-button CSS overrides don't apply
 
@@ -93,4 +96,4 @@ Update Code Highlighter to a version that registers its field value with Twig’
 1. Is the field actually printed in the front-end template?
 2. Any Content-Security-Policy blocking the plugin's bundled CSS/JS?
 
-**Fix:** Ensure the template prints the field (which registers the front-end assets). The assets are local to the plugin — allow them in your CSP if you have one.
+**Fix:** Ensure the template prints the field (which registers the front-end assets). Check the asset URLs in your browser’s Network panel. If Craft publishes assets to a separate host, check that your policy permits scripts and styles from that host.

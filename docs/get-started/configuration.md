@@ -2,7 +2,15 @@
 
 Code Highlighter's settings set the plugin-wide defaults — the theme, which languages appear in field dropdowns, and the editor/highlighting defaults new fields inherit. Set them in the Control Panel under **Settings → Plugins → Code Highlighter**, or lock them per environment in a config file.
 
-> Copy the sample config to start: `cp vendor/lindemannrock/craft-code-highlighter/src/config.php config/code-highlighter.php`. Anything set in `config/code-highlighter.php` overrides the Control Panel value and locks that field in the UI.
+## Set defaults in a config file
+
+If your project already has `config/code-highlighter.php`, edit it in place. Otherwise, run this from your project root:
+
+```bash
+cp vendor/lindemannrock/craft-code-highlighter/src/config.php config/code-highlighter.php
+```
+
+Keep only the keys you want to manage in code. The sample includes defaults, and each configured key overrides the corresponding Control Panel setting. Remove a key to let administrators edit that setting again.
 
 ## General
 
@@ -11,18 +19,18 @@ Code Highlighter's settings set the plugin-wide defaults — the theme, which la
 | `pluginName` | `string` | `'Code Highlighter'` | Name shown in the Control Panel. |
 | `defaultTheme` | `string` | `'tomorrow'` | The Prism theme applied to highlighted code. One of the 25 [theme keys](../feature-tour/themes.md). |
 | `defaultLanguage` | `string` | `'php'` | Default language for new Code fields. |
-| `availableLanguages` | `array` | `['markup','css','clike','javascript','php','bash','twig','yaml','json']` | Which languages appear in the field's language dropdown. Empty = offer all ~177 [languages](../feature-tour/languages.md). |
+| `availableLanguages` | `array` | `['markup','css','clike','javascript','php','bash','twig','yaml','json']` | Which languages appear in the field's language dropdown. An empty array allows all 110 [editor languages](../feature-tour/languages.md). Include the default language when supplying a list. |
 
 ## Editor defaults
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `defaultFontSize` | `int` | `14` | Editor/code font size in pixels (8–24). |
-| `fontFamily` | `string` | `''` | Optional monospace stack, e.g. `'JetBrains Mono, monospace'`. Empty uses the theme's default. |
+| `defaultFontSize` | `int` | `14` | Control Panel editor font size in pixels (8–24). |
+| `fontFamily` | `string` | `''` | Stores the optional font stack. For visible front-end changes, use the [wrapper variables](../developers/front-end-css.md#wrapper-variables) or pass `fontFamily` when rendering. |
 
 ## Highlighting features
 
-These toggle Prism plugins on the rendered output. Each is a default that a field can override.
+These toggle Prism plugins on the rendered output. Fields can override line numbers, copying and brace matching. Inline colour is site-wide.
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|

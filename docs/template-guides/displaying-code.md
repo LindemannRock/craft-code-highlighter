@@ -37,7 +37,9 @@ Use `.render()` to highlight the same code with different options — handy to o
 }) }}
 ```
 
-Options you pass take precedence over the field's settings.
+Omitted options keep the field’s language, line numbers, word wrap, copy button and brace matching. For example, `{{ entry.myCodeField.render({showCopy: false}) }}` hides the copy button and keeps the existing wrap setting. Use `wordWrap: true` to wrap long lines for a narrow column.
+
+For a different typeface on one block, pass `fontSize: 16` (pixels) and `fontFamily: 'Consolas, monospace'`. For site-wide changes, use [CSS variables](../developers/front-end-css.md#wrapper-variables).
 
 ## Highlight any string
 
@@ -49,7 +51,9 @@ To highlight a string that isn't a Code field — a value from another field, a 
 {{ source|prism('twig', { lineNumbers: true }) }}
 ```
 
-**Filter signature:** `|highlight(language = 'php', options = {})`. The output is marked safe HTML.
+**Filter signature:** `|highlight(language = 'php', options = {})`. The filter escapes the snippet and returns HTML ready for Twig. Keep autoescaping on. You can use the same display options as `.render()`, with the language as the first argument.
+
+For CSS swatches, `{{ stylesheet|highlight('css', {inlineColor: true}) }}` requests the inline colour plugin for the page. Passing `false` on one block cannot disable a plugin already enabled for the page.
 
 ## Set the theme for a page
 

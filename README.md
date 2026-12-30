@@ -20,7 +20,7 @@ This plugin is in active development and not yet available on the Craft Plugin S
 ## Features
 
 - **Code field with a real editor** — live syntax highlighting in the Control Panel, with line numbers, tab/indent handling, undo/redo, and an optional in-editor language switcher
-- **~177 languages** — Prism's full language set, bundled and loaded on demand (with dependency resolution); choose which appear in field dropdowns
+- **110 language choices** — choose which languages authors see in the editor. The plugin bundles 297 Prism language components and loads dependencies on demand.
 - **25 themes** — from classic Prism themes to Dracula, Nord, One Dark, VS Code Dark+ and more; set one plugin-wide or override it per page
 - **Highlighting extras** — line numbers, copy-to-clipboard button, matching-brace highlighting, and inline CSS colour swatches
 - **Twig API** — print a Code field, re-render with overrides, or highlight any string with the `|highlight` / `|prism` filters

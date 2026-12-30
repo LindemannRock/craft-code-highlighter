@@ -1,6 +1,6 @@
 # Features overview
 
-Put real, syntax-highlighted code into your content — a documentation site, a tutorial, a snippet library — with a proper code editor in the Control Panel and Prism-powered highlighting on the front end. Code Highlighter adds a **Code** field type and a Twig API, with ~177 languages and 25 themes bundled and served locally.
+Put real, syntax-highlighted code into your content — a documentation site, a tutorial, a snippet library — with a proper code editor in the Control Panel and Prism-powered highlighting on the front end. Code Highlighter adds a **Code** field type and a Twig API, with 110 editor language choices and 25 locally served themes.
 
 > [!TIP]
 > New to the plugin? Start with [Installation](../get-started/installation.md) and the [Quickstart](../get-started/quickstart.md), then come back here for the tour.
@@ -22,7 +22,7 @@ Everything is **local** — Prism core, all language components, and all themes 
 
 - **[The Code field](code-field.md)** — A syntax-highlighting editor in the Control Panel, with per-field language, line numbers, copy button, font size, tab width, and more.
 - **[Themes](themes.md)** — 25 bundled Prism themes; set one plugin-wide or override it per page.
-- **[Languages](languages.md)** — ~177 languages; choose which appear in field dropdowns, with components and their dependencies loaded on demand.
+- **[Languages](languages.md)** — Choose which languages appear in field dropdowns and see how Prism loads their dependencies.
 - **[Highlighting features](highlighting-features.md)** — Line numbers, copy-to-clipboard, matching-brace highlighting, and inline CSS colour swatches.
 
 ## For developers
@@ -39,7 +39,7 @@ Everything is **local** — Prism core, all language components, and all themes 
 | Plugin-wide defaults (theme, languages, toggles) | Settings → Plugins → Code Highlighter, and `config/code-highlighter.php` |
 | The code itself | The Code field on an entry |
 
-![A Code field on an entry](images/overview-field.webp)
+![A Code field on an entry](../images/overview-field.webp)
 
 ## Next steps
 

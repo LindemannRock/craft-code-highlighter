@@ -1,6 +1,8 @@
 # Integration API
 
-Building a plugin or module that wants syntax highlighting — but shouldn't hard-depend on Code Highlighter being installed? Use the `CodeHighlighterTrait`. It wraps the plugin's API and **degrades gracefully**: if Code Highlighter isn't installed, `highlightCode()` still returns safe `<pre><code>` markup instead of throwing.
+Use `CodeHighlighterTrait` to render snippets from a Craft module or plugin. Your project must include the Composer package `lindemannrock/craft-code-highlighter` so PHP can load the trait. If the package is missing, PHP cannot load a class that uses it.
+
+When the package is present but the plugin is disabled or uninstalled in Craft, `highlightCode()` returns escaped `<pre><code>` markup.
 
 > Available since 5.4.0.
 
@@ -27,30 +29,29 @@ class MyService extends \craft\base\Component
 
 ## Methods
 
-All methods are `protected` (for use inside the consuming class) and safe to call whether or not Code Highlighter is installed.
+All methods are `protected` (for use inside the consuming class) and safe to call with the Craft plugin enabled or disabled.
 
 | Method | Returns | Notes |
 |--------|---------|-------|
 | `isCodeHighlighterAvailable(): bool` | `bool` | Whether the plugin is installed and enabled. |
-| `highlightCode(string $code, string $language = 'php', array $options = []): string` | HTML | Highlighted HTML when available; otherwise an escaped `<pre><code class="language-…">` fallback. Options: `lineNumbers`, `wordWrap`, `matchBraces`, `showCopy`, `fontSize`. |
+| `highlightCode(string $code, string $language = 'php', array $options = []): string` | HTML | Highlighted HTML when available; otherwise an escaped `<pre><code class="language-…">` fallback. Options: `lineNumbers`, `wordWrap`, `matchBraces`, `showCopy`, `inlineColor`, `fontSize`, `fontFamily`. |
 | `applyCodeTheme(string $theme): void` | — | Set the page theme (no-op when unavailable). |
 | `currentCodeTheme(): string` | theme key | The active theme, or `'default'` when unavailable. |
 | `getAvailableThemes(): array` | `key => label` | The 25 themes (empty array when unavailable). |
-| `getAllLanguages(): array` | `key => label` | All ~177 languages (empty when unavailable). |
+| `getAllLanguages(): array` | `key => label` | All 110 editor language choices (empty when unavailable). |
 | `getFilteredLanguages(): array` | `key => label` | Languages filtered by the plugin's settings (empty when unavailable). |
 
 The plugin instance is resolved lazily and cached, so repeated calls are cheap.
 
 ## Graceful fallback
 
-The point of the trait is that your code path doesn't branch on whether the plugin exists:
+Call the same method in either case. For example, inside a service method:
 
 ```php
-// Works either way — highlighted if the plugin is present, plain (escaped) if not.
 $html = $this->highlightCode($snippet, 'twig');
 ```
 
-This lets you offer enhanced highlighting as an optional dependency without making it required.
+The fallback escapes both the language key and the snippet. It does not register Prism assets.
 
 ## Next steps
 

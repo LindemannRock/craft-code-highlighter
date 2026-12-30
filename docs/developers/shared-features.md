@@ -1,28 +1,19 @@
-# Shared Features
+# Shared features
 
-Code Highlighter uses the following shared libraries and features.
+Code Highlighter uses [LindemannRock Plugin Base](../get-started/requirements.md) for plugin names and configuration. Composer installs it with Code Highlighter.
 
-## `lindemannrock/base`
+## Use the configured name
 
-| Feature | Description |
-|---------|-------------|
-| `PluginHelper::bootstrap()` | Initializes base module, Twig globals, and logging configuration |
-| `SettingsConfigTrait` | Config file override detection and log level validation |
-| `SettingsDisplayNameTrait` | Standardized plugin name helper methods |
+If an administrator renames the plugin, a hard-coded heading will still show the old name. Use the [Twig global](twig-globals.md) that Base registers during plugin startup:
 
-### Details
+```twig
+<h2>{{ codeHelper.fullName }}</h2>
+```
 
-**PluginHelper::bootstrap()**
+In PHP, the settings model exposes `getFullName()`, `getDisplayName()` and `getPluralDisplayName()` through `SettingsDisplayNameTrait`.
 
-Provides plugin name helpers in Twig templates (see Twig Globals section)
+## Find out why a setting is locked
 
-**SettingsConfigTrait**
+Open **Settings → Plugins → Code Highlighter**. A warning beside a disabled setting identifies the key that overrides it. Edit that key in `config/code-highlighter.php` or remove it to restore Control Panel editing.
 
-Settings can be overridden via config/{plugin-handle}.php. Debug logging requires devMode.
-
-**SettingsDisplayNameTrait**
-
-Provides getDisplayName(), getFullName(), getPluralDisplayName(), etc.
-
----
-
+In a PHP integration, call `$settings->isOverriddenByConfig('defaultTheme')` on the plugin’s settings model to check the same condition. See [Configuration](../get-started/configuration.md) for the available keys.

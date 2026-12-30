@@ -1,10 +1,10 @@
 # Twig Globals
 
-Code Highlighter provides the following global variables in your Twig templates.
+Use `codeHelper.fullName` for a heading that follows the plugin name configured by the site administrator. To change a code block’s theme, use [`craft.codeHighlighter`](template-variables.md) instead.
 
 ## `codeHelper`
 
-*Provided by `lindemannrock/base`*
+*Provided by `lindemannrock/craft-plugin-base`*
 
 | Property | Description |
 |----------|-------------|

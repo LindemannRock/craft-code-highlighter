@@ -1,6 +1,6 @@
 # Highlighting features
 
-Beyond colour, Code Highlighter ships a handful of Prism enhancements you can switch on: line numbers, a copy-to-clipboard button, matching-brace highlighting, and inline colour swatches. Each is a plugin-wide default that a field can override.
+Beyond colour, Code Highlighter ships a handful of Prism enhancements you can switch on: line numbers, a copy-to-clipboard button, matching-brace highlighting, and inline colour swatches. You can override the first three on individual fields. Inline colour applies across the site.
 
 ## What you'll use it for
 
@@ -20,13 +20,13 @@ Beyond colour, Code Highlighter ships a handful of Prism enhancements you can sw
 
 Set the defaults in **Settings → Plugins → Code Highlighter** (or [config](../get-started/configuration.md#highlighting-features)). Line numbers, copy button, and match braces can each be overridden per field; inline color is a plugin-wide setting.
 
-![Highlighted code with line numbers and a copy button](images/highlighting-features.webp)
+![Highlighted code with line numbers and a copy button](../images/highlighting-features.webp)
 
 ## How they load
 
 Each enhancement is a Prism plugin served from the bundled assets, loaded only when needed:
 
-- The **copy button** loads Prism's toolbar plus an accessible copy script. (If a field turns the copy button on while the global setting is off, the toolbar is loaded just for that block.)
+- The **copy button** loads Prism's toolbar plus an accessible copy script. (If a field turns the copy button on while the global setting is off, the page loads the toolbar and only blocks with copying enabled show a button.)
 - **Inline color** only activates when a block is CSS — it rides on Prism's `css-extras` component.
 
 ## Styling the copy button

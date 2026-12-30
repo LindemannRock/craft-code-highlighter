@@ -8,19 +8,26 @@ Highlighted code is wrapped like this:
 
 ```html
 <div class="code-highlighter-wrapper">
-    <pre class="language-php line-numbers"><code class="language-php">…</code></pre>
+    <pre class="language-php line-numbers"><code class="language-php line-numbers">…</code></pre>
 </div>
 ```
 
 - `.code-highlighter-wrapper` — the outer wrapper (gets `no-copy` when the copy button is hidden).
 - `.language-{lang}` on `<pre>`/`<code>` — Prism's language class.
-- `line-numbers`, `match-braces`, `wrap-lines` are added on `<pre>` when those features are on.
+- `line-numbers`, `match-braces`, `wrap-lines` are added on both `<pre>` and `<code>` when those features are on.
 
 The theme stylesheet and any enabled Prism plugin assets are loaded automatically — all from the plugin's bundled files (no CDN).
 
 ## Wrapper variables
 
-Two CSS custom properties affect the code block directly. They're set per-block when the field's font options are used, but you can also set them in your own CSS:
+The field’s **Font Size** controls the editor. For the site, set these properties on the wrapper in your stylesheet or pass `fontSize` and `fontFamily` to [`.render()`](../template-guides/displaying-code.md#re-render-with-overrides):
+
+```css
+.code-highlighter-wrapper {
+    --code-highlighter-font-size: 16px;
+    --code-highlighter-font-family: "JetBrains Mono", monospace;
+}
+```
 
 | Variable | Purpose |
 |----------|---------|

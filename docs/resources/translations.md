@@ -1,6 +1,6 @@
 # Translations
 
-Code Highlighter includes full translations for 12 languages out of the box. (This refers to the **Control Panel UI** strings — not the ~177 *programming* languages the field can highlight.)
+Choose from 12 languages for the Code Highlighter interface in Craft. To change which programming languages authors can select, see [Languages](../feature-tour/languages.md).
 
 ## Supported languages
 

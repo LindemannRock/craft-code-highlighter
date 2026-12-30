@@ -2,6 +2,6 @@
     "plugin": {
         "name": "Code Highlighter",
         "handle": "code-highlighter",
-        "description": "A syntax-highlighting Code field for Craft, powered by Prism.js — ~177 languages and 25 themes, bundled and served locally."
+        "description": "A syntax-highlighting Code field for Craft, powered by Prism.js — 110 editor language choices and 25 bundled themes."
     }
 }

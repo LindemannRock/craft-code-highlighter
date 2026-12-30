@@ -22,7 +22,7 @@ To override the theme for a single page, set it from a template before the code 
 
 > There's no per-field theme — a page renders all its code in one theme. The theme CSS is served from the plugin's bundled assets.
 
-![A selection of the bundled themes](images/themes-gallery.webp)
+![A selection of the bundled themes](../images/themes-gallery.webp)
 
 ## Available themes
 
@@ -45,7 +45,17 @@ To override the theme for a single page, set it from a template before the code 
 
 ## The CSS Variables theme
 
-The `css-variables` theme paints tokens from CSS custom properties instead of fixed colours, so you can drive highlighting from your own design tokens (and switch light/dark with your site). Pick it as the theme, then define the Prism `--token-*` variables in your stylesheet.
+The `css-variables` theme paints tokens from CSS custom properties instead of fixed colours, so you can drive highlighting from your own design tokens (and switch light/dark with your site). Pick **CSS Variables** and set `--code-*` properties on a container around the snippet. For example, give snippets in an article a dark background and gold keywords:
+
+```css
+article {
+    --code-bg: #172033;
+    --code-fg: #f8fafc;
+    --code-keyword: #fbbf24;
+}
+```
+
+Unspecified colours keep the theme’s Tomorrow Night defaults.
 
 ## Next steps
 

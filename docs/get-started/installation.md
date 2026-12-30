@@ -23,15 +23,9 @@ composer require lindemannrock/craft-code-highlighter && php craft plugin/instal
 ddev composer require lindemannrock/craft-code-highlighter && ddev craft plugin/install code-highlighter
 ```
 
-## Copy Config File (Optional)
+After installation, open **Settings → Plugins → Code Highlighter** to review the theme and language defaults.
 
-To set the default theme, language list, and editor defaults from a config file, copy the sample config to your project:
-
-```bash
-cp vendor/lindemannrock/craft-code-highlighter/src/config.php config/code-highlighter.php
-```
-
-See [Configuration](configuration.md) for the available options.
+To manage defaults across environments, follow the optional [configuration steps](configuration.md).
 
 ## Quick Start
 
